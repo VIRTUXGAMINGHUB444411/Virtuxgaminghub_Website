@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { entranceFragment, entranceVertex } from "@/components/hub/entranceShader";
 
 /**
  * Live 3D Virtux icon (V+X blades + triangle gems), blood-red palette.
  * Three.js is imported lazily so it only ships where this component mounts.
  * Transparent canvas (no backdrop, no bloom halo) so it sits cleanly on any background.
  */
-export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean }> = ({ className = "", scrollSpin = false }) => {
+export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean; onReady?: (ready: boolean) => void; charge?: React.RefObject<number> }> = ({ className = "", scrollSpin = false, onReady, charge }) => {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,11 +38,23 @@ export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean }> = ({
       el.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const field = charge ? new THREE.ShaderMaterial({
+        vertexShader: entranceVertex, fragmentShader: entranceFragment, depthTest: false, depthWrite: false,
+        uniforms: { uTime: { value: 0 }, uAspect: { value: w / h }, uCharge: { value: 0 } },
+      }) : null;
+      if (field) {
+        const background = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), field);
+        background.frustumCulled = false;
+        background.renderOrder = -1;
+        scene.add(background);
+      }
       const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.02).texture;
+      const environment = pmrem.fromScene(new RoomEnvironment(), 0.02);
+      scene.environment = environment.texture;
 
       const camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 100);
-      const fit = () => (camera.position.z = Math.max(17, 18 / camera.aspect));
+      const fit = () => (camera.position.z = Math.max(charge ? 24 : 17, (charge ? 21 : 18) / camera.aspect));
       fit();
 
       /* geometry traced from the original mark (1024² px space, y down) */
@@ -152,6 +165,7 @@ export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean }> = ({
         w = el.clientWidth; h = el.clientHeight;
         if (!w || !h) return;
         camera.aspect = w / h;
+        if (field) field.uniforms.uAspect.value = camera.aspect;
         camera.updateProjectionMatrix();
         fit();
         renderer.setSize(w, h);
@@ -167,12 +181,16 @@ export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean }> = ({
       const loop = () => {
         raf = requestAnimationFrame(loop);
         if (!visible || document.hidden) return;
-        const t = clock.getElapsedTime();
+        const t = calm.matches ? 0 : clock.getElapsedTime();
+        if (field) {
+          field.uniforms.uTime.value = t;
+          field.uniforms.uCharge.value += ((charge.current ?? 0) - field.uniforms.uCharge.value) * 0.12;
+        }
         const sc = scrollSpin ? window.scrollY * 0.0025 : 0;
         if (!drag) { vy *= 0.92; ry += vy; ry *= 0.97; rx *= 0.96; }
-        const sway = Math.sin(t * 0.7) * 0.35;
-        pivot.rotation.y += (ry + ty + sway + sc - pivot.rotation.y) * 0.08;
-        pivot.rotation.x += (rx + tx - pivot.rotation.x) * 0.08;
+        const sway = Math.sin(t * 0.7) * (charge ? 0.21 : 0.35);
+        pivot.rotation.y += (ry + (calm.matches ? 0 : ty) + sway + sc - pivot.rotation.y) * 0.08;
+        pivot.rotation.x += (rx + (calm.matches ? 0 : tx) - pivot.rotation.x) * 0.08;
         pivot.position.y = Math.sin(t * 1.2) * 0.12;
         sweep.position.set(Math.sin(t * 0.9) * 7, Math.cos(t * 0.6) * 3, 6);
         const pulse = 1.4 + Math.sin(t * 3) * 0.4;
@@ -181,6 +199,7 @@ export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean }> = ({
         renderer.render(scene, camera);
       };
       loop();
+      onReady?.(true);
 
       cleanup = () => {
         cancelAnimationFrame(raf);
@@ -195,6 +214,8 @@ export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean }> = ({
           if (m.geometry) m.geometry.dispose();
         });
         [metal, glowA, glowB, gemTop, gemBot].forEach((m) => m.dispose());
+        field?.dispose();
+        environment.dispose();
         pmrem.dispose();
         renderer.dispose();
         cv.remove();
@@ -205,7 +226,7 @@ export const Logo3D: React.FC<{ className?: string; scrollSpin?: boolean }> = ({
       disposed = true;
       cleanup();
     };
-  }, [scrollSpin]);
+  }, [charge, onReady, scrollSpin]);
 
   return <div ref={host} className={className} data-cursor aria-label="Virtux 3D logo" role="img" />;
 };

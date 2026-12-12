@@ -1,216 +1,59 @@
-<div align="center">
-  <img src="public/logo.png" alt="Virtux Gaming Hub Logo" width="180" />
-  
-  # 🎮 Virtux Gaming Hub
+# Virtux Gaming Hub
 
-  **Play · Eat · Chill**  
-  *Ranaghat's Premier Esports, Simulation & Entertainment Arena*
+Virtux is a gaming café website and operations desk for Ranaghat. The public site, player accounts, station and dining QR pages, and staff desk share one local SQLite database.
 
-  [![Next.js](https://img.shields.io/badge/Next.js-15.1.7-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
-  [![React](https://img.shields.io/badge/React-19.0.0-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-  [![TypeScript](https://img.shields.io/badge/TypeScript-5.7.3-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-  [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.17-38bdf8?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-  [![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers_%26_Pages-f38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+## Run locally
 
-  <p align="center">
-    A high-performance, modern web platform engineered for <strong>Virtux Gaming Hub</strong> — Ranaghat’s first premium gaming lounge featuring 4K 120Hz PlayStation 5 consoles, liquid-cooled RTX battle rigs, Logitech motion sim racing, private Dolby Cinema suites, and an artisan in-house gamer café.
-  </p>
-</div>
-
----
-
-## 📖 About Virtux Gaming Hub
-
-**Virtux Gaming Hub** brings tier-1 esports infrastructure to Nadia, West Bengal. Born out of an uncompromised passion for competitive gaming, ultra-high refresh rates, and community culture, the arena offers players access to top-of-the-line gaming gear at fair, transparent hourly rates.
-
-> **🛡️ Ethical & Transparent Gaming Guarantee**  
-> Virtux Gaming Hub does not host, promote, or encourage gambling, real-money betting, or speculative games of chance. The hub operates strictly as a rental facility providing gamers access to high-end PlayStation consoles, RTX 4090 PC rigs, and racing simulators.
-
----
-
-## 🕹️ Arena Zones & Experiences
-
-1. **Sony PlayStation 5 Arena**
-   - 4K 120Hz low-latency gaming displays.
-   - DualSense wireless controllers with adaptive triggers and haptic feedback.
-   - Tempest 3D Audio gaming headsets and an extensive library of 100+ pre-installed titles (EA FC 25, Tekken 8, Marvel's Spider-Man 2, God of War Ragnarök, Mortal Kombat 1).
-
-2. **Liquid-Cooled RTX PC Battle Stations**
-   - High-performance rigs powered by NVIDIA GeForce RTX 3060, RTX 4070, and flagship RTX 4090 GPUs.
-   - 240Hz and 360Hz esports tournament monitors.
-   - Mechanical tactile keyboards, 8000Hz polling rate optical mice, and sub-10ms ping fiber lines for titles like Valorant, CS2, Apex Legends, and Cyberpunk 2077.
-
-3. **Logitech G29 Sim Racing Cockpit**
-   - Dual-motor TrueForce feedback racing wheels.
-   - Stainless steel paddle shifters and responsive load-cell pedals.
-   - Ergonomic racing bucket seats connected directly to PS5 and PC telemetry (Gran Turismo 7, Forza Horizon 5, Assetto Corsa).
-
-4. **Private Dolby Cinema Screening Suite**
-   - 150-inch 4K HDR laser projection paired with 7.2-channel Dolby Atmos surround sound.
-   - Squad watchparties for live cricket matches, esports finals, movies, and OTT series on Netflix, Hotstar, and Prime Video.
-
-5. **Gourmet Gamer Café & Lounge**
-   - Artisan in-house kitchen serving fresh espresso, cold brews, Blue Ocean mocktails, loaded peri-peri fries, gourmet chicken burgers, and molten lava cakes delivered directly to player stations.
-
----
-
-## 🛠️ Technology Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Framework** | [Next.js 15.1.7](https://nextjs.org/) (App Router, Static HTML Export) |
-| **Frontend Library** | [React 19.0.0](https://react.dev/) & React DOM 19 |
-| **Language** | [TypeScript 5.7.3](https://www.typescriptlang.org/) (Strict type safety) |
-| **Styling & Design** | [Tailwind CSS 3.4.17](https://tailwindcss.com/), PostCSS, Autoprefixer |
-| **Typography** | Orbitron (Display), Rajdhani (Headings & Badges), Inter (Body) via `next/font/google` |
-| **Icons & UI** | [Lucide React](https://lucide.dev/), Custom SVGs, Particle Canvas Background |
-| **State Management** | React Context API (`StoreContext`) with client-side `localStorage` persistence |
-| **Hosting & Edge CDN** | [Cloudflare Workers](https://developers.cloudflare.com/workers/) & [Cloudflare Pages](https://pages.cloudflare.com/) |
-| **Edge Deployment Tooling** | [Wrangler 4.x](https://developers.cloudflare.com/workers/wrangler/) (`wrangler.jsonc`) |
-
----
-
-## 🗺️ Site Architecture & Pages
-
-- **`/` (Home)**: High-impact hero section inspired by gaming editorial design, quick booking modal trigger, active station count, game directory filters, arena zones, pricing preview, and customer reviews.
-- **`/about` (About Us)**: Detailed breakdown of the arena philosophy, ethical gaming statement, hardware specifications, amenities (Gigabit Fiber, 21°C Climate Control, 100% UPS backup), and rules of conduct.
-- **`/pricing` (Rates & Memberships)**: Comprehensive rate cards for PS5, PC battle rigs, Sim Racing, and Cinema Lounge, along with 10h–100h subscription value packs and weekly/monthly VIP passes.
-- **`/cafe` (Gamer Café)**: Interactive digital menu categorized by Burgers, Fries, Hot & Cold Beverages, Energy Drinks, and Desserts with a slide-out order cart drawer.
-- **`/gallery` (Arena Gallery)**: Categorized photo showcase of the console arena, PC setups, private cinema lounge, café items, and community tournaments.
-- **`/contact` (Contact & Location)**: Operating hours, direct call & WhatsApp links, email support, interactive inquiry form, and Google Maps location guide.
-- **`/feedback` (Gamer Reviews)**: Live rating stats, community review cards, and an interactive review submission form.
-- **`/login` (Player Access & Security)**: Tabbed authentication interface for Player Login, Registration, Password Reset, and Admin Master PIN login.
-- **`/dashboard` (Player Station Pass)**: Gamified player profile, membership ID, loyalty points, active playing session monitor, and quick booking history.
-- **`/admin` (Command Center)**: Station live status manager (Available / In-Use / Reserved / Maintenance), incoming booking approval queue, and café kitchen order tracker.
-
----
-
-## 📂 Project Structure
-
-```
-Virtuxgaminghub_Website/
-├── public/
-│   └── logo.png              # Official Virtux Gaming Hub branding
-├── src/
-│   ├── app/                  # Next.js App Router routes
-│   │   ├── about/page.tsx    # About Us & arena philosophy
-│   │   ├── admin/page.tsx    # Admin Command Center
-│   │   ├── cafe/page.tsx     # Gourmet Café menu
-│   │   ├── contact/page.tsx  # Location, contact form & details
-│   │   ├── dashboard/page.tsx# Gamer dashboard & active session
-│   │   ├── feedback/page.tsx # Reviews & feedback form
-│   │   ├── gallery/page.tsx  # Arena photo gallery
-│   │   ├── login/page.tsx    # Player & admin login
-│   │   ├── pricing/page.tsx  # Pricing tables & memberships
-│   │   ├── globals.css       # Tailwind base, utilities & custom styles
-│   │   ├── layout.tsx        # Root layout (fonts, providers, navbar, footer)
-│   │   └── page.tsx          # Homepage
-│   ├── components/           # Reusable UI components
-│   │   ├── AuthModal.tsx     # Popup login / register modal
-│   │   ├── BookingModal.tsx  # Station slot booking modal
-│   │   ├── CafeCartDrawer.tsx# Slide-over café order cart
-│   │   ├── Footer.tsx        # Global footer with hours & legal notice
-│   │   ├── Navbar.tsx        # Sticky header with drawer & badges
-│   │   ├── ParticleBackground.tsx # Canvas ambient ember particle effect
-│   │   └── Toast.tsx         # Notification alerts
-│   ├── context/
-│   │   └── StoreContext.tsx  # Centralized app state & localStorage sync
-│   └── data/                 # Static data catalogs
-│       ├── cafeData.ts       # Food, snacks & drink items
-│       ├── galleryData.ts    # Photos & category filters
-│       ├── gamesData.ts      # PS5 & PC game directory
-│       └── pricingData.ts    # Hourly rates & membership packages
-├── next.config.js            # Next.js config with static export
-├── package.json              # Project dependencies and scripts
-├── postcss.config.js         # PostCSS configuration
-├── tailwind.config.js        # Custom theme colors, shadows & fonts
-├── tsconfig.json             # TypeScript configuration
-└── wrangler.jsonc            # Cloudflare Workers / Static Assets config
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v18.18.0 or later recommended)
-- `npm` (bundled with Node.js)
-
-### Installation
-
-Clone the repository and install dependencies:
+Use Node.js 22.13 or later.
 
 ```bash
-git clone <repo-url>
-cd Virtuxgaminghub_Website
-npm install
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-### Running Locally (Development Mode)
+Open [the homepage](http://localhost:3000/) or [the staff desk](http://localhost:3000/admin). On first use, the database and first owner account are created under `.virtux/`. The default owner email is `owner@virtux.local`. The first password is in `.virtux/owner-password.txt`. After signing in, the owner can change it and enroll an authenticator under **My account → Profile**. The bootstrap file contains the initial password, so it can be deleted after a password change.
 
-Start the Next.js development server:
+Set `VIRTUX_OWNER_EMAIL` and `VIRTUX_OWNER_PASSWORD` before first use to supply your own owner credentials. Set `VIRTUX_DATA_DIR` to choose a different persistent data directory or to create an isolated test database. The existing demo data from browser storage is separate from the new database.
 
-```bash
-npm run dev
-```
+To run the optimized Node build, use `npm run build` followed by `npm start -- --hostname 127.0.0.1 --port 3000`. This build needs a Node server and persistent storage. The earlier Cloudflare static export deploy commands do not deploy this server.
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Workflows
 
----
+- Players can browse equipment, game titles, café items and pass prices, get live booking quotes, request reservations, and see invoices, order status, gaming minutes and rewards.
+- Staff can run the live floor, manage arrivals, move or extend sessions, issue table codes, approve orders, update menu availability and stock, manage customers and staff, and assign passes. Session changes, wallet adjustments and refunds record a reason and actor.
+- In **QR management**, enter an address that phones at the café can reach before printing QR codes. A code pointing to `localhost` only works on the computer hosting it. For a local LAN preview, start Next with `--hostname 0.0.0.0` and use the host’s LAN address. Station orders need a signed-in customer bound to that station’s active session. Dining orders use a staff-issued code.
+- Staff can combine served orders and gaming time on an invoice, accept split or partial payments, record refunds, and print A4, 58 mm, or 80 mm receipts and kitchen tickets. Use the browser’s Save as PDF option for a receipt or report PDF.
+- **Settings** controls business information, billing, loyalty and QR rules. Check the seeded station, pass and promotion values before using them with customers. The VR station is initially offline.
+- The owner can download a SQLite backup in **Settings**. The snapshot excludes active login, QR and verification credentials. To restore offline, stop the server, preserve the current data directory, and place the backup as `cafe.sqlite` in a clean data directory configured through `VIRTUX_DATA_DIR`.
 
-## ☁️ Cloudflare Deployment
+## Optional provider configuration
 
-This project is optimized for deployment on **Cloudflare Workers** or **Cloudflare Pages** using Next.js static export (`output: 'export'`), ensuring zero-latency edge delivery worldwide with no cold starts.
+Store configuration in the server environment or in an ignored `.env.local` file. Customer contact verification and payment links appear when their respective providers are configured.
 
-### 1. Build the Application
-Generate the production static assets into the `out/` directory:
+| Environment variables | Capability |
+| --- | --- |
+| `VIRTUX_RESEND_API_KEY`, `VIRTUX_EMAIL_FROM` | Email verification, password reset for verified customer addresses, and staff-triggered invoice summaries |
+| `VIRTUX_TWILIO_ACCOUNT`, `VIRTUX_TWILIO_TOKEN`, `VIRTUX_TWILIO_SERVICE` | Phone verification through Twilio Verify |
+| `VIRTUX_RAZORPAY_KEY_ID`, `VIRTUX_RAZORPAY_KEY_SECRET`, `VIRTUX_RAZORPAY_WEBHOOK_SECRET` | Online invoice and configured booking-advance checkout |
 
-```bash
-npm run build
-```
+For Razorpay, subscribe to `payment.captured` at `/api/cafe/webhook` on your public HTTPS deployment. Configure automatic capture in Razorpay and verify a test-mode checkout before accepting live transactions. Cash, UPI and card collected at the café can be recorded by staff without provider setup.
 
-### 2. Preview Locally with Cloudflare Edge Simulator
-Test the build locally using Wrangler:
+Provider references [Razorpay checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps), [Razorpay webhooks](https://razorpay.com/docs/webhooks/validate-test), [Resend email](https://resend.com/docs/api-reference/emails/send-email), and [Twilio Verify](https://www.twilio.com/docs/verify/api/verification).
 
-```bash
-npm run preview
-```
-This runs Miniflare at [http://127.0.0.1:8787](http://127.0.0.1:8787) mimicking the Cloudflare production environment.
+The app is single-location. The current implementation includes in-app notifications and on-demand backups. Multi-branch support, scheduled messages or backups, and automated fraud monitoring are outside the current build.
 
-### 3. Deploy to Cloudflare Workers (CLI)
-Authenticate with Cloudflare and deploy:
+## Visual design
 
-```bash
-npx wrangler login
-npm run deploy
-```
+The public Vertex Gaming experience is based on the [Why Zero reference](https://why.zero.university/). Draw a circle on the ice, tap the center, or press Enter to open the story. Scroll or use the arrow keys to move forward and back. Press and hold at each prompt with the pointer, Space or Enter. The dock menu includes replay and direct access to the map. Story XP is local to the animation and does not affect the café rewards ledger.
 
-### 4. Deploy to Cloudflare Pages (Git Integration or CLI)
-- **Via CLI:**
-  ```bash
-  npm run deploy:pages
-  ```
-- **Via Cloudflare Dashboard (Automated Git Builds):**
-  1. Navigate to **Cloudflare Dashboard > Workers & Pages > Create > Pages > Connect to Git**.
-  2. Select your repository.
-  3. Configure the build settings:
-     - **Framework preset**: `Next.js (Static HTML Export)`
-     - **Build command**: `npm run build`
-     - **Build output directory**: `out`
-  4. Click **Save and Deploy**.
+The WebGL renderer, gestures and synthesized Web Audio cues live in `src/components/experience/`. The rig in `public/models/hand.glb` is the generic left hand from @webxr-input-profiles/assets 1.0.20 with its MIT notice in `public/models/hand-LICENSE.md`. The app articulates and shades this mesh at runtime. The public display name is Vertex Gaming. Stored business and billing details remain unchanged.
 
----
+The built-in ImageGen tool produced the grayscale refraction map in `public/arena/frost.webp` with this prompt.
 
-## 📍 Arena Location & Contact
+> Use case: photorealistic-natural. Asset type: full frame 16:9 monochrome PBR texture map for a WebGL shader. Precisely overhead scan of one continuous translucent charcoal-grey sheet of natural lake ice, subtle marbled semi-transparent cloudy frost and cloudy crystal bloom patches, faint milky wisps, tiny frozen bubbles, powdery scuffed ice grain and a handful of delicate, long, irregular hairline white fissures at different depths under the surface. Real, tactile, fine details, like the scratched ice in a skating rink. Muted medium-grey, full tonal range from dark slate to silver, with minimal contrast on large scales, light veins towards edges, quiet center. Neutral diffuse even lighting, flat edge to edge. Pure grayscale. No objects, no hand, no typography, no design, no central point or impact, no broken glass pattern, no horizon, no borders, no snowflakes, no light source, no vignette. Landscape 16:9.
 
-- **Address**: Srimanta Kundu Lane, Nearby Brojoballav Mandir, Ghotokpara, Ranaghat, Nadia, West Bengal, PIN - 741201
-- **Operating Hours**: Monday – Sunday, 10:00 AM – 9:30 PM (Open 7 Days)
-- **Phone / WhatsApp**: [+91 91477 18768](tel:+919147718768) / [+91 62947 13465](tel:+916294713465)
-- **Email**: [consumersupport.virtuxgaminghub@gmail.com](mailto:consumersupport.virtuxgaminghub@gmail.com)
+The earlier supporting raster artwork was generated with the built-in ImageGen tool and saved under `public/arena/`. Prompts used for the three source images follow.
 
----
-
-## 📄 License
-
-This project is private and proprietary to **Virtux Gaming Hub**. All rights reserved.
+- **Entrance background. Use case: photorealistic cinematic environmental key art for a full-bleed landing screen for Virtux Gaming Hub. Ultra-wide 16:9 scene, black industrial subterranean esports arena with a giant thin incomplete crimson ring made from electrically glowing ribbons and ember fragments, ring centered at 68% horizontally and 45% vertically. The very center of the ring is dark and almost empty to support an independently added 3D metal emblem. Moody suspended heat and carbon dust, red edge lighting and sparse long red rails receding in perspective, arc segment burns brightest on upper right and outer edge. Left 43% of image mostly clean matte charcoal black negative space with extremely subtle tonal texture for website text. Near blacks make up 75% of the frame, plus rich deep crimson and dark wine, with off-white pinprick reflection only if essential. Pure black and red design, absolutely no purple, blue, green or orange, no text, logos, people, typography, interface or illustration. Convincing black steel and red volumetric heat, visually layered, high-end AAA title screen photography/render aesthetic.
+- **Gaming catalog. Photorealistic editorial esports triptych, exactly three equal-width panels with straight edges at thirds, no gutters, 3:1 total aspect ratio. Panel 1 a black premium glass tower gaming PC and monitor on a dark desk with striking crimson fan illumination, keyboard and black walls. Panel 2 two off-white next-gen game controllers dramatic close up on black stone with deep red rim, console body behind. Panel 3 gloved-free racing simulator steering wheel and bucket seat with crimson edge lights and a large road monitor beyond, simple neutral monochrome road. Consistent charcoal black and carmine red studio colors, dramatic grain and high-end sports gear realism. Each is a complete independent shot with main subjects inside each third. Absolutely no purple, blue, text, logos, numbers, watermark, or decorative interface.
+- **Café catalog. Premium gaming cafe food photography as EXACTLY three equal-width tiled panels, perfectly straight edges at the thirds, no margins, 3:1 total aspect ratio. Left panel dramatic close-up crispy chicken burger and peri peri fries on charcoal paper. Middle panel a ruby cherry mocktail with ice, condensation and tiny fresh mint leaf in black space beside a cappuccino. Right panel decadent molten chocolate lava cake and a scoop of vanilla ice cream with elegant natural surface detail. Black tabletops and subtly crimson side light in all panels, real appetizing food colors, heavily dark textures, close hero-style compositions. No logos, lettering, people, borders or watermarks. Each independent photo center its subject within its own third.

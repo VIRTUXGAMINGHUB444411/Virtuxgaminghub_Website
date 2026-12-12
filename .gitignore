@@ -11,3 +11,6 @@ out/
 .open-next/
 .wrangler/
 
+
+.virtux/
+.env.local
