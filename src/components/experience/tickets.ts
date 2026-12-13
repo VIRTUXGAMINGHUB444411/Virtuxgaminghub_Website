@@ -1,5 +1,5 @@
 import * as T from "three";
-import { between, smooth, type Timeline } from "./timeline";
+import { smooth, type Timeline } from "./timeline";
 
 function artwork(name:string, number:string) {
   const sheet = document.createElement("canvas");
@@ -10,7 +10,7 @@ function artwork(name:string, number:string) {
   c.fillStyle="#2a0f0c";
   c.lineWidth=4; c.strokeStyle="#471c17"; c.strokeRect(19,19,986,362);
   c.font='600 27px "Google Sans Code", monospace';
-  c.fillText("VERTEX  /  GAMING",56,81);
+  c.fillText("VIRTUX  /  GAMING",56,81);
   c.fillText("RANAGHAT",586,81);
   c.strokeRect(53,106,677,2);
   c.font='300 137px Newsreader, serif';
@@ -73,7 +73,7 @@ export function makeTickets() {
   function update(s:Timeline,t:number){
     const mode=s.progress<50?0:1;
     const delta=s.progress-(mode?60:40);
-    const show=between(delta,-1.5,1,5);
+    const show=smooth(-3.5,-.5,delta)*(1-smooth(1,6,delta));
     root.visible=show>0;
     if(!root.visible)return;
     const width=s.width/s.height, scale=Math.min(1,width*1.3);
@@ -87,7 +87,7 @@ export function makeTickets() {
       const u=page.material.uniforms;
       u.uPage.value=art[mode];
       u.uTime.value=i*1.42+t*1.26;
-      u.uBurn.value=-.05+(.12+.14*Math.sin(i)*.64)*show+smooth(0,3.9,delta)+s.hold*.66;
+      u.uBurn.value=-.05+(.12+.14*Math.sin(i)*.64)*show+s.charge*.12+smooth(0,5,delta);
     });
   }
   return {root,update,dispose:()=>art.forEach(tex=>tex.dispose())};

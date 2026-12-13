@@ -10,7 +10,7 @@ void main() {
 export const fragment = `
 varying vec2 vUv;
 uniform sampler2D uWorld, uIce, uTrail;
-uniform float uTime, uAspect, uMelt, uProgress, uHold, uBurst;
+uniform float uTime, uAspect, uMelt, uProgress, uCharge, uBurst, uSpeed;
 uniform vec2 uCenter;
 uniform vec3 uSky, uGlow;
 
@@ -75,6 +75,10 @@ void main(){
     float halo = exp(-radius * 3.6);
     vec3 bg = uSky + uGlow * (halo + .31 * exp(-length(p+vec2(0.,.55))*2.5));
     vec4 objs = world(vUv);
+    // Fast scrolling splits colour outward from the centre.
+    vec2 split = (vUv - .5) * uSpeed * .022;
+    vec4 outer = world(vUv + split), inner = world(vUv - split);
+    objs = vec4(outer.r,objs.g,inner.b,max(objs.a,max(outer.a,inner.a)*min(1.,abs(uSpeed)*2.)));
     col = mix(bg,objs.rgb,objs.a);
     // Soft bloom on bright edges against the dark scenes.
     vec2 stride = vec2(.004) / ratio;
@@ -83,7 +87,7 @@ void main(){
     light += texture2D(uWorld,vUv+stride).rgb + texture2D(uWorld,vUv-stride).rgb;
     col += light * .049;
     col *= 1. - .56 * vignette * vignette;
-    col += vec3(.51,.025,.008) * uHold * (.3+radius);
+    col += vec3(.51,.025,.008) * uCharge * .55 * (.3+radius);
     col += vec3(1.,.65,.39) * uBurst * (.24 + .95 * halo);
     if (uProgress > 78. && uProgress < 93.) {
       float centerLight = smoothstep(78.,84.,uProgress)*(1.-smoothstep(88.,93.,uProgress));

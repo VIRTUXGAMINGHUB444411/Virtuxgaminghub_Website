@@ -1,0 +1,7 @@
+/login /coming-soon 302
+/book /coming-soon 302
+/dashboard /coming-soon 302
+/dine /coming-soon 302
+/admin /coming-soon 302
+/station/* /coming-soon 302
+/receipt/* /coming-soon 302

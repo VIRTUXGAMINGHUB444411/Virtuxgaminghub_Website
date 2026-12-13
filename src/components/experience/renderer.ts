@@ -3,6 +3,7 @@ import { createHand } from "./hand";
 import { fragment, vertex } from "./composite";
 import { smooth, type Timeline } from "./timeline";
 import { createStory } from "./story";
+import { gesture } from "./gestures";
 
 export async function createRenderer(canvas: HTMLCanvasElement, state: Timeline, signal: AbortSignal) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
@@ -31,7 +32,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, state: Timeline,
     uTime: { value: 0 }, uAspect: { value: 1 }, uMelt: { value: 0 },
     uCenter: { value: new T.Vector2(.5,.5) }, uProgress: { value: 0 },
     uSky: { value: new T.Vector3() }, uGlow: { value: new T.Vector3() },
-    uHold: { value: 0 }, uBurst: { value: 0 },
+    uCharge: { value: 0 }, uBurst: { value: 0 }, uSpeed: { value: 0 },
   };
   const post = new T.ShaderMaterial({ uniforms, vertexShader:vertex, fragmentShader:fragment, depthTest:false, depthWrite:false });
   const quad = new T.Mesh(new T.PlaneGeometry(2,2),post);
@@ -94,7 +95,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, state: Timeline,
     uniforms.uTime.value = nowSec;
     uniforms.uMelt.value = state.melt;
     uniforms.uProgress.value = p;
-    uniforms.uHold.value = state.hold;
+    uniforms.uCharge.value = state.charge;
+    uniforms.uSpeed.value = Math.tanh(state.speed/26);
     uniforms.uBurst.value = state.burst;
     uniforms.uCenter.value.set(state.center.x,1-state.center.y);
     if (state.melt < 1) {
@@ -110,19 +112,25 @@ export async function createRenderer(canvas: HTMLCanvasElement, state: Timeline,
         hand.pointAt((pointerX-.5)*aspect - .022*size, .5-pointerY + .003*Math.sin(nowSec*1.8) - m*.52);
       }
     } else {
-      story ??= createStory(world,canvas.parentElement!);
+      story ??= createStory(world,canvas.parentElement!,renderer,view);
       story.root.visible = true;
       story.update(state,nowSec,uniforms.uSky.value,uniforms.uGlow.value);
       if (hand) {
-        const show = smooth(1.4,4,p) * (1-smooth(19.8,24,p));
-        hand.object.visible = show > 0;
-        if (show > 0) {
-          const reach = smooth(4,16,p);
+        const pose = gesture(p);
+        hand.object.visible = pose.visible;
+        if (pose.visible) {
           const size = Math.min(1,aspect*1.32);
-          hand.pose(0,.34 + .22*Math.sin(nowSec*.8) + reach*.43);
-          hand.object.rotation.set(.43 + Math.sin(p*.4)*.22, -.45 + .78*reach, -.52 - reach*.95 + .06*Math.cos(nowSec));
-          hand.object.scale.setScalar(size*(5.45-reach*1.56)*show);
-          hand.object.position.set(size*(.075 - reach*.15)+(pointerX-.5)*.075, -.05+Math.cos(p*.39)*.05-.21*(1-show),0);
+          // On tall screens the supporting gestures sit under the centrepiece.
+          const below = p > 27 ? Math.min(.16,Math.max(0,1.45-aspect)*.36) * (p > 44.5 && p < 60 ? .4 : 1) : 0;
+          const drag = Math.tanh(state.speed/26);
+          // Idle breathing, plus the wrist and fingers trailing the scroll.
+          hand.shape(pose.curl.map((curl,i) => curl + .035*Math.sin(nowSec*1.1+i*.75) + Math.abs(drag)*.12*(1-curl)),
+            pose.spread, pose.thumb + .03*Math.sin(nowSec*.9));
+          hand.object.rotation.set(pose.turn[0] + drag*.2 + (.5-pointerY)*.16,
+            pose.turn[1] + (pointerX-.5)*.3, pose.turn[2] + drag*.1 + .03*Math.cos(nowSec*.8));
+          hand.object.scale.setScalar(size*pose.size);
+          hand.object.position.set(pose.at[0]*Math.min(1.15,aspect/1.6) + (pointerX-.5)*.05,
+            pose.at[1]*(.6+.4*size) - below - drag*.05 + .012*Math.sin(nowSec*1.1),0);
         }
       }
     }

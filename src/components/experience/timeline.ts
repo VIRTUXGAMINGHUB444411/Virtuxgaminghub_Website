@@ -1,6 +1,7 @@
-export const gates = [20, 40, 60, 80];
+// Scroll positions where glass shatters, tickets burn, stamps scatter and the tunnel opens.
+export const beats = [20, 40, 60, 80];
 export const chapters = [
-  { name: "Vertex Gaming", start: 0, hash: "gaming" },
+  { name: "VIRTUX Gaming", start: 0, hash: "gaming" },
   { name: "The arena", start: 23, hash: "arena" },
   { name: "Café", start: 43, hash: "cafe-floor" },
   { name: "Rewards", start: 63, hash: "loyalty" },
@@ -29,7 +30,7 @@ export function closedLoop(points: Point[], size: number) {
 export function timeline() {
   return {
     pointer: { x: .5, y: .5 }, center: { x: .5, y: .5 }, strokes: [] as Point[][],
-    drawing: false, progress: 0, target: 0, unlocked: 0, melt: 0, hold: 0, burst: 0, calm: false,
+    drawing: false, progress: 0, target: 0, speed: 0, melt: 0, charge: 0, burst: 0, calm: false,
     map: { x: 0, y: 0, zoom: 1 }, width: 0, height: 0,
   };
 }
@@ -41,3 +42,7 @@ export const smooth = (a: number, b: number, x: number) => {
 };
 export const between = (p: number, start: number, end: number, fade = 2) =>
   smooth(start-fade,start,p) * (1-smooth(end,end+fade,p));
+
+// Tension builds into each beat and lets go just after it.
+export const tension = (p: number) =>
+  beats.reduce((sum,beat) => sum + smooth(beat-4,beat,p) * (1-smooth(beat,beat+1.5,p)),0);

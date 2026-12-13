@@ -22,8 +22,6 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 .vx-world { display:block; touch-action:none; }
 .vx[data-phase=draw] .vx-world,.vx[data-map=true] .vx-world { cursor:grab; }
 .vx[data-phase=draw] .vx-world:active,.vx[data-map=true] .vx-world:active { cursor:grabbing; }
-.vx-count { position:absolute; left:2.083vw; bottom:3.7svh; font:500 16.67svh/1 var(--code); letter-spacing:-.08em; transition:opacity .28s; pointer-events:none; }
-.vx:not([data-phase=loading]) .vx-count { opacity:0; }
 .vx-draw { display:grid; place-items:center; pointer-events:none; transition:opacity .38s; }
 .vx-draw button { font:500 clamp(16px,2vw,20px)/1 var(--code); text-transform:uppercase; letter-spacing:.018em; color:#fff8ef; text-shadow:0 1px 7px #6a03038f; padding:16px; }
 .vx:not([data-phase=draw]) .vx-draw { opacity:0; visibility:hidden; }
@@ -86,14 +84,11 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 .vx[data-scroll=true] .vx-scroll { opacity:1; }
 .vx-scroll svg { animation:vx-arrow 1.6s infinite ease-in-out; }
 @keyframes vx-arrow { 50% { transform:translateY(4px); } }
-.vx-hold { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); border-radius:50%; background:conic-gradient(#fff var(--charge,0deg),#ffffff40 0deg); padding:3px; }
-.vx-hold button { display:grid; place-items:center; width:106px; height:106px; border-radius:50%; background:#200406; font:500 13px/1.23 var(--code); text-transform:uppercase; padding:14px; letter-spacing:.03em; touch-action:none; }
 .vx-map a { display:flex; align-items:center; gap:3px; position:absolute; transform:translate(-50%,-115%); font-size:13px; font-weight:600; background:#fff0eb; color:#190908; border-radius:22px; padding:7px 11px; white-space:nowrap; box-shadow:0 3px 10px #28030288; }
 .vx-map a:first-child,.vx-map a:hover { background:#e71b0e; color:white; }
 .vx-zoom { position:absolute; right:var(--edge); bottom:145px; display:grid; gap:5px; }
 .vx-zoom button { display:grid; place-items:center; width:36px; height:36px; background:#151011d4; border-radius:50%; }
 @media(max-width:767px){
-  .vx-count { font-size:10.18svh; left:4.16vw; }
   .vx .vx-sound,.vx-score { height:36px; }
   .vx .vx-sound { width:36px; }
   .vx-score { font-size:12px; padding-inline:10px; gap:3px; }
@@ -114,3 +109,64 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 @media(prefers-reduced-motion:reduce){
   .vx * { animation:none!important; transition:none!important; }
 }
+
+.vx-headset-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #ffffff17 1px, transparent 1.5px) center / clamp(120px, 17vw, 260px) clamp(120px, 17vw, 260px), #000;
+  mask-image: radial-gradient(circle at var(--lens-x, 50%) var(--lens-y, 50%),
+    transparent calc(var(--lens-radius, 0px) - 2px), #000 var(--lens-radius, 0px));
+}
+.vx-headset-intro canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .4s;
+}
+.vx-headset-intro[data-rendered=true] canvas { opacity: 1; }
+.vx-headset-wait {
+  position: absolute;
+  font: 500 12px/1 var(--code);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #ffffff8c;
+  opacity: 0;
+  animation: vx-wait .4s 1s forwards;
+}
+@keyframes vx-wait { to { opacity: 1; } }
+.vx-headset-intro[data-rendered=true] .vx-headset-wait,
+.vx-headset-intro[data-still=true] .vx-headset-wait { display: none; }
+.vx-world, .vx-draw, .vx-captions { scale: var(--vx-enter, 1); }
+.vx-headset-still {
+  position: relative;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10%;
+  width: min(77vw, 77svh);
+  aspect-ratio: 2.13;
+  border-radius: 24% / 44%;
+  background: linear-gradient(150deg, #4a4045, #1a171a 35%, #0d0b0e 70%, #440e14);
+  box-shadow: inset 0 0 0 2px #57474b, inset 0 -10px 22px #0009, 0 2px 36px #d92d3829;
+  transform-origin: 63% 50%;
+  transform: translateX(var(--vr-shift, 0%)) scale(var(--vr-scale, 1));
+}
+.vx-headset-still i {
+  width: 27%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #a9383c;
+  background: radial-gradient(circle at 33% 29%, #695956, #412229 17%, #110a11 52%, #3e1922);
+  box-shadow: 0 0 0 5px #151117, 0 0 0 9px #383034;
+}
+.vx-headset-intro[data-still=true] .vx-headset-still { display: flex; }
+
+/* Coming back from a page: a still of the last view holds the scene while WebGL rebuilds. */
+.vx-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vx .vx-world { transition: opacity .45s; }
+.vx[data-entering=false]:not([data-drawn]):not([data-fallback=true]) .vx-world { opacity: 0; }

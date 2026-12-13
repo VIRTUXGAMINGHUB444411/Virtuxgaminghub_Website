@@ -1,22 +1,31 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Gift } from "lucide-react";
-import { RewardsCard, RewardHistory } from "@/components/hub/Account";
-import { useHub } from "@/components/hub/client";
-import { PageHeading } from "@/components/hub/ui";
+import Link from "@virtex/shared/components/Link";
+import { CalendarDays } from "lucide-react";
+import { RewardsCard } from "@virtex/shared/components/hub/Account";
+import { useHub } from "@virtex/shared/components/hub/client";
+import { PageHeading, SectionHeading } from "@virtex/shared/components/hub/ui";
+import { money } from "@virtex/shared/lib/cafe/model";
 
 export default function RewardsPage() {
   const { data } = useHub();
-  return <div className="site-width page"><PageHeading eyebrow="Vertex rewards" title={<>PLAY. EAT. <em>GET REWARDED.</em></>} detail="Use your account at the café to keep all your eligible stamps and redeemed gifts in one place." />
-    <div className="split even"><RewardsCard />{data.user ? <RewardHistory /> : <section className="panel stack">
-      <h2><Gift size={20} /> How to collect</h2>
-      <p>Sign in before your visit and ask the counter to attach the bill to your player account. You’ll see eligible stamps after payment is recorded.</p>
-      <p>Redeem a gift once your card has enough stamps. Show your redemption code at the counter.</p>
-      <Link href="/book" className="text-link"><CalendarDays size={17} /> Plan a gaming session <ArrowUpRight size={16} /></Link></section>}</div>
-    {(data.settings.campaign || data.settings.birthdayReward) && <section className="panel stack spaced">
-      {data.settings.campaign && <><h2>Current promotion</h2><p>{data.settings.campaign}</p></>}
-      {data.settings.birthdayReward && <><h2>Birthday rewards</h2><p>{data.settings.birthdayReward}</p></>}
+  const { settings } = data;
+  const earns = [settings.stampGaming && "gaming", settings.stampFood && "food and drinks", settings.stampPass && "passes"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " and $1");
+  return <div className="site-width page">
+    <div className="split even rewards-top">
+      <PageHeading title={<>Every visit <i>C</i>ounts.</>} detail={`Collect ${settings.rewardSize} stamps and take home ${settings.reward.charAt(0).toLowerCase()}${settings.reward.slice(1)}.`} />
+      <RewardsCard />
+    </div>
+    {settings.loyalty && <section className="section"><SectionHeading title={<>How to <i>L</i>evel up.</>} />
+      <div className="steps">
+        <div><h3>Play or eat</h3><p>Book a station or order from the café.{earns && ` Stamps are earned on ${earns}.`}</p></div>
+        <div><h3>Show your account</h3><p>Ask the counter to attach the bill to your player account. Every {money(settings.stampThreshold)} paid earns {settings.stampPurchase} {settings.stampPurchase === 1 ? "stamp" : "stamps"}.</p></div>
+        <div><h3>Claim the gift</h3><p>When the card is full, redeem it here and show the code at the counter.</p></div>
+      </div>
+      <p className="spaced"><Link href="/book" className="button primary"><CalendarDays size={17} /> Book and start collecting</Link></p></section>}
+    {(settings.campaign || settings.birthdayReward) && <section className="panel stack spaced">
+      {settings.campaign && <><h2>Current promotion</h2><p>{settings.campaign}</p></>}
+      {settings.birthdayReward && <><h2>Birthday rewards</h2><p>{settings.birthdayReward}</p></>}
     </section>}
   </div>;
 }

@@ -1,21 +1,18 @@
-# Virtux Gaming Hub
+# VIRTUX Gaming
 
-Virtux is a gaming café website and operations desk for Ranaghat. The public site, player accounts, station and dining QR pages, and staff desk share one local SQLite database.
+VIRTUX is a gaming café website and operations desk for Ranaghat. This folder holds the public site. Player accounts, QR pages and the staff desk run as sibling services on the same local SQLite database.
+
+## Coming soon
+
+This site ships first, as static files. Login, booking, the café and feedback open a coming-soon page with a countdown to 1 January 2027, 10:00 AM IST. The date is in `src/components/ComingSoon.tsx`. The switch is `comingSoon` in the shared `lib/services.ts`; feedback and live availability also need the café API before it is turned off. Old links are sent to the page by `public/_redirects`.
+
+## Deploy
+
+Cloudflare builds from Git: build command `npm run build`, deploy command `npx wrangler deploy`. The site is written to `./out`. `./shared` is a copy made by `npm run build` from the private control room, so run a build there before committing.
 
 ## Run locally
 
-Use Node.js 22.13 or later.
-
-```bash
-npm ci
-npm run dev -- --hostname 127.0.0.1 --port 3000
-```
-
-Open [the homepage](http://localhost:3000/) or [the staff desk](http://localhost:3000/admin). On first use, the database and first owner account are created under `.virtux/`. The default owner email is `owner@virtux.local`. The first password is in `.virtux/owner-password.txt`. After signing in, the owner can change it and enroll an authenticator under **My account → Profile**. The bootstrap file contains the initial password, so it can be deleted after a password change.
-
-Set `VIRTUX_OWNER_EMAIL` and `VIRTUX_OWNER_PASSWORD` before first use to supply your own owner credentials. Set `VIRTUX_DATA_DIR` to choose a different persistent data directory or to create an isolated test database. The existing demo data from browser storage is separate from the new database.
-
-To run the optimized Node build, use `npm run build` followed by `npm start -- --hostname 127.0.0.1 --port 3000`. This build needs a Node server and persistent storage. The earlier Cloudflare static export deploy commands do not deploy this server.
+This is the public website only. Sign-in, the player app and the staff desk are separate services in the parent folder, and shared code is in `../packages/shared`. Run everything from the parent folder with `npm install` and `npm run dev`; see [its README](../README.md).
 
 ## Workflows
 
@@ -44,9 +41,9 @@ The app is single-location. The current implementation includes in-app notificat
 
 ## Visual design
 
-The public Vertex Gaming experience is based on the [Why Zero reference](https://why.zero.university/). Draw a circle on the ice, tap the center, or press Enter to open the story. Scroll or use the arrow keys to move forward and back. Press and hold at each prompt with the pointer, Space or Enter. The dock menu includes replay and direct access to the map. Story XP is local to the animation and does not affect the café rewards ledger.
+The public VIRTUX Gaming experience is based on the [Why Zero reference](https://why.zero.university/). Draw a circle on the ice, tap the center, or press Enter to open the story. Scroll or use the arrow keys to move forward and back. The dock menu includes replay and direct access to the map. Story XP is local to the animation and does not affect the café rewards ledger.
 
-The WebGL renderer, gestures and synthesized Web Audio cues live in `src/components/experience/`. The rig in `public/models/hand.glb` is the generic left hand from @webxr-input-profiles/assets 1.0.20 with its MIT notice in `public/models/hand-LICENSE.md`. The app articulates and shades this mesh at runtime. The public display name is Vertex Gaming. Stored business and billing details remain unchanged.
+The WebGL renderer, gestures and synthesized Web Audio cues live in `src/components/experience/`. The rig in `public/models/hand.glb` is the generic left hand from @webxr-input-profiles/assets 1.0.20 with its MIT notice in `public/models/hand-LICENSE.md`. The app articulates and shades this mesh at runtime. The public display name is VIRTUX Gaming. The stored business name is updated from the old default on first read; existing invoices keep the name they were issued under. Leaving the home journey remembers the scroll position and map view, so Back (or a link to `/`) returns to the same place without the entrance; `/#map` opens the map directly.
 
 The built-in ImageGen tool produced the grayscale refraction map in `public/arena/frost.webp` with this prompt.
 

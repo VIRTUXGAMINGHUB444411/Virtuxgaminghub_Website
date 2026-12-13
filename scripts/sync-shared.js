@@ -1,0 +1,20 @@
+// Copies the shared code this site uses into ./shared, so the repository builds without the control room.
+// Sign-in, staff and database code is never copied: this repository is public.
+const fs = require("node:fs");
+const path = require("node:path");
+const source = require("../shared-path");
+
+const target = path.resolve(__dirname, "../shared");
+const files = [
+  "components/Document.tsx", "components/Link.tsx",
+  ...["Account", "Menu", "PriceList", "Shell", "client", "ui"].map(name => `components/hub/${name}.tsx`),
+  "data/cafeData.ts", "data/pricingData.ts", "lib/services.ts", "lib/cafe/model.ts", "lib/cafe/seed.ts",
+  "styles/globals.css", "tailwind.config.js",
+];
+if (source !== target) {
+  fs.rmSync(target, { recursive: true, force: true });
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(target, file)), { recursive: true });
+    fs.copyFileSync(path.join(source, file), path.join(target, file));
+  }
+}

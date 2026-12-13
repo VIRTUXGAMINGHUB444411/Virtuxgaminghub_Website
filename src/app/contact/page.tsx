@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@virtex/shared/components/Link";
 import { ArrowUpRight, Clock3, Mail, MapPin, Phone } from "lucide-react";
-import { useHub } from "@/components/hub/client";
-import { PageHeading } from "@/components/hub/ui";
+import { useHub } from "@virtex/shared/components/hub/client";
+import { PageHeading } from "@virtex/shared/components/hub/ui";
 
 export default function ContactPage() {
   const { data: { settings } } = useHub();
-  return <div className="site-width page"><PageHeading eyebrow="Visit Vertex" title={<>FIND US IN <em>RANAGHAT.</em></>} detail={settings.address}
+  return <div className="site-width page"><PageHeading title={<>In <i>R</i>anaghat.</>} detail={settings.address}
     action={<a className="button primary" href={settings.maps} target="_blank" rel="noreferrer"><MapPin size={17} /> Open Google Maps <ArrowUpRight size={16} /></a>} />
     <div className="cards-three">
       <section className="panel stack"><h2><Clock3 size={21} /> Opening hours</h2><strong>{settings.open} – {settings.close} IST</strong><p>{settings.holidays ? `Closed on ${settings.holidays}.` : "Open daily."}</p></section>

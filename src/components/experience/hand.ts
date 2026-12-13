@@ -99,6 +99,17 @@ export async function createHand() {
   const tipPosition = new T.Vector3();
   return {
     object: pivot,
+    shape(curls: number[], spread: number, thumbCurl: number) {
+      for (let i = 0; i < fingers.length; i++) {
+        const {a,b,c} = fingers[i], curl = curls[i];
+        a.pose(curl * .97, (.135 - .09 * i) * spread + .135 * Math.min(1,curl));
+        b.pose(curl * 1.34);
+        c.pose(curl * .8);
+      }
+      thumb.pose(.24 * thumbCurl, -.12 * thumbCurl, .39 * thumbCurl);
+      thumbBase.pose(.12 * thumbCurl, .05, .75 * thumbCurl);
+      thumbEnd.pose(0, .04, .55 * thumbCurl);
+    },
     pose(pointing: number, reach: number) {
       for (let i = 0; i < fingers.length; i++) {
         const {a,b,c} = fingers[i];

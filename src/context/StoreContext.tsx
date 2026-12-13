@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { CafeItem } from "@/data/cafeData";
+import { CafeItem } from "@virtex/shared/data/cafeData";
 
 export interface User {
   name: string;

@@ -70,12 +70,15 @@ export class JourneySound {
     this.start();
     this.hiss(1050,1,.31);
     [220,329.63,440,659.25,880].forEach((hz,i) => this.tone(hz,hz,2.3,.08,i*.09));
+    this.startBed();
+  }
+  startBed() {
+    this.start();
     if (this.bed && this.context) this.bed.gain.setTargetAtTime(.043,this.context.currentTime,.68);
   }
   stopBed() {
     if (this.bed && this.context) this.bed.gain.setTargetAtTime(0,this.context.currentTime,.15);
   }
-  hold() { this.tone(80,390,1.28,.23); }
   breakGlass() {
     this.hiss(5800,.95,.46);
     this.tone(135,28,1.2,.43);

@@ -1,34 +1,40 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { CalendarDays, Gamepad2, MonitorCog, Search } from "lucide-react";
+import Link from "@virtex/shared/components/Link";
+import { ArrowRight, CalendarDays, Search } from "lucide-react";
 import { GAMES_DATA } from "@/data/gamesData";
-import { useHub } from "@/components/hub/client";
-import { Empty, PageHeading, SectionHeading, ZoneCard } from "@/components/hub/ui";
-import { categories, rateFor, type Category } from "@/lib/cafe/model";
+import { useHub } from "@virtex/shared/components/hub/client";
+import { OpenStatus } from "@virtex/shared/components/hub/Shell";
+import { PriceList } from "@virtex/shared/components/hub/PriceList";
+import { Empty, PageHeading, SectionHeading, ZoneCard, bookLink } from "@virtex/shared/components/hub/ui";
+import { categories, rateFor, type Category } from "@virtex/shared/lib/cafe/model";
 
 export default function ArenaPage() {
   const { data, ready } = useHub();
   const [platform, setPlatform] = useState("all");
+  const [setup, setSetup] = useState<Category>("ps5");
   const [query, setQuery] = useState("");
-  const games = GAMES_DATA.filter(game => (platform === "all" || game.category === platform) &&
+  const games = GAMES_DATA.filter(game => (platform === "all" || game.category === platform || (game.category === "all" && platform !== "sim")) &&
     `${game.title} ${game.genre}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <div className="site-width page">
-    <PageHeading eyebrow="Vertex Gaming" title={<>THE GAMING <em>ARENA.</em></>} detail="Play on PC, PS5 or the racing sim. Bring friends for local multiplayer or book the private cinema."
-      action={<Link href="/book" className="button primary"><CalendarDays size={17} /> Book a station</Link>} />
-    <div className="zone-grid">{(["pc", "pro", "ps5", "sim", "group", "cinema", "vr"] as Category[]).map(type => {
+    <PageHeading image="/arena/red-racing.webp" eyebrow={<OpenStatus />} title={<>Pick your <i>S</i>ide.</>}
+      detail="PC, PS5 or the racing cockpit. Compare the setups, check the prices and choose your seat."
+      action={<><Link href="/book" className="button primary"><CalendarDays size={17} /> Book a station</Link><a href="#prices" className="button ghost">See all prices</a></>} />
+    <div className="arena-grid">{(["ps5", "pro", "sim", "pc", "group", "cinema", "vr"] as Category[]).map(type => {
       const stations = data.stations.filter(station => station.category === type && station.active);
-      const rate = Math.min(...stations.map(station => rateFor(station, data.now, data.settings)));
-      return <ZoneCard key={type} type={type} rate={stations.length ? rate : undefined} online={ready ? stations.filter(station => station.status === "Available").length : undefined} disabled={!stations.length} />;
+      return <ZoneCard key={type} type={type} stations={stations} ready={ready} onPrices={() => setSetup(type)} rate={Math.min(...stations.map(station => rateFor(station, data.now, data.settings)))} />;
     })}</div>
-    <section id="games" className="section"><SectionHeading eyebrow="Find your next match" title={<>GAME <em>LIBRARY.</em></>} />
-      <div className="row-between row-wrap"><div className="filter-row" aria-label="Platforms">
+    <section id="prices" className="section"><SectionHeading title={<>Every <i>P</i>rice.</>} detail="Choose a setup, tap what suits you and see the price." />
+      <PriceList type={setup} onType={setSetup} /></section>
+    <section id="games" className="section"><SectionHeading title={<>What’s <i>L</i>oaded.</>} detail="Pick a game and go straight to a setup that runs it." />
+      <div className="library-tools"><div className="filter-row" aria-label="Platforms">
         {["all", "pc", "ps5", "sim"].map(key => <button type="button" key={key} aria-pressed={platform === key} onClick={() => setPlatform(key)}>{key === "all" ? "All games" : categories[key]}</button>)}
-      </div><label className="field filter-row"><span><Search size={15} /> Search the library</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Game or genre" /></label></div>
-      {games.length ? <div className="game-list">{games.map(game => <article key={game.id} className="game-item">
-        {game.category === "pc" ? <MonitorCog size={23} /> : <Gamepad2 size={23} />}<div><strong>{game.title}</strong><p>{categories[game.category]} · {game.genre}</p><p>{game.badge} · {game.framerate}</p></div>
-      </article>)}</div> : <Empty>No games match these filters.</Empty>}
+      </div><label className="search"><Search size={16} /><input type="search" aria-label="Search the game library" value={query} onChange={event => setQuery(event.target.value)} placeholder="Game or genre" /></label></div>
+      {games.length ? <div className="game-list">{games.map(game => <Link key={game.id} className="game-item" href={game.category === "all" ? "/book" : bookLink(game.category)}>
+        <span><strong>{game.title}</strong><small>{game.genre} · {game.category === "all" ? "PC and PS5" : categories[game.category]}</small></span>
+        <span>Play <ArrowRight size={15} /></span>
+      </Link>)}</div> : <Empty>No games match these filters.</Empty>}
     </section>
   </div>;
 }
