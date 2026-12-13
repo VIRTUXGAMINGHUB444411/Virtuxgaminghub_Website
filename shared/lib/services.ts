@@ -8,6 +8,8 @@ export const origins: Record<Service, string> = {
   admin: process.env.NEXT_PUBLIC_ADMIN_URL!,
 };
 export const service = process.env.NEXT_PUBLIC_SERVICE as Service;
+/** The café first opens its doors at this moment. */
+export const opening = Date.parse("2027-01-01T10:00:00+05:30");
 /** The public website ships first. Until NEXT_PUBLIC_OPEN is "1", its links to the other services open /coming-soon. */
 export const comingSoon = service === "www" && process.env.NEXT_PUBLIC_OPEN !== "1";
 

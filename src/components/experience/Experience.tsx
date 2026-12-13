@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Minus, Plus, X } from "lucide-react";
 import { useHub } from "@virtex/shared/components/hub/client";
 import { comingSoon } from "@virtex/shared/lib/services";
+import { useCountdown } from "../useCountdown";
 import { chapters } from "./timeline";
 import { initialScreen, runExperience } from "./controls";
 import { HeadsetIntro } from "./HeadsetIntro";
@@ -15,11 +16,23 @@ const destinations = [
   ["/book","Book a station"], ["/arena","Gaming"], ["/cafe","Café"], ["/rewards","Rewards"], ["/pricing","Passes"]
 ];
 
+function Opening() {
+  const {left,parts}=useCountdown();
+  if (left===0) return null;
+  return <div data-beat="-4 1.25 2.25" className="vx-opening">
+    <p>Opening 1 January 2027, 10 AM</p>
+    <div role="timer" aria-label="Time left until 1 January 2027, 10:00 AM">
+      {parts.map(({name,value})=><span key={name}><strong>{value}</strong>{name}</span>)}
+    </div>
+  </div>;
+}
+
 function Captions() {
   return <div className="vx-captions">
     <h1 data-beat="-4 1.25 2.25" className="vx-title" aria-label="VIRTUX Gaming">
       <span>Virtux</span><span><i>G</i>aming</span>
     </h1>
+    <Opening />
     <h2 data-beat="7 13.1 2.4" className="vx-nw"><i>O</i>ne more</h2>
     <h2 data-beat="10 14.5 2.4" className="vx-se">round<span>?</span></h2>
     <h2 data-beat="17 18.2 1.7" className="vx-center">Press <i>S</i>tart</h2>

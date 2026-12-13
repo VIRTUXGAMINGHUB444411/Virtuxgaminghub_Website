@@ -4,7 +4,7 @@ VIRTUX is a gaming café website and operations desk for Ranaghat. This folder h
 
 ## Coming soon
 
-This site ships first, as static files. Login, booking, the café and feedback open a coming-soon page with a countdown to 1 January 2027, 10:00 AM IST. The date is in `src/components/ComingSoon.tsx`. The switch is `comingSoon` in the shared `lib/services.ts`; feedback and live availability also need the café API before it is turned off. Old links are sent to the page by `public/_redirects`.
+This site ships first, as static files. Login, booking, the café and feedback open a coming-soon page with a countdown to 1 January 2027, 10:00 AM IST. The date is `opening` in the shared `lib/services.ts`; its wording is also written out in the pages. The switch is `comingSoon` in the same file; feedback and live availability also need the café API before it is turned off. Old links are sent to the page by `public/_redirects`.
 
 ## Deploy
 

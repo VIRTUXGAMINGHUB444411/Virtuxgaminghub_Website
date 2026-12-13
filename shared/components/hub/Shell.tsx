@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@virtex/shared/components/Link";
-import { comingSoon, service } from "@virtex/shared/lib/services";
+import { comingSoon, opening, service } from "@virtex/shared/lib/services";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, CalendarDays, Clock3, Coffee, Gamepad2, Gift, Map, MapPin, QrCode, Ticket, UserRound } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -51,6 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { data, online } = useHub();
   const { settings, user } = data;
+  const beforeOpening = service === "www" && data.now > 0 && data.now < opening;
   if (pathname === "/") return <main id="main" className="experience-home">{children}</main>;
   // The public website does not read the session, so its button opens the app, which asks for a sign-in if needed.
   const account = service === "www" || user?.role === "Customer" ? "/dashboard" : user ? "/admin" : "/login";
@@ -72,7 +73,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <main id="main" key={pathname}>{children}</main>
     {!focused.some(path => pathname.startsWith(path)) && <div className="site-width"><section className="last-call">
       <img src="/arena/red-hero.webp" alt="" loading="lazy" />
-      <div><h2>Press <i>S</i>tart.</h2><p>{settings.address.split(",").slice(0, 1)}, Ranaghat · {clockLabel(settings.open)} to {clockLabel(settings.close)}</p></div>
+      <div><h2>Press <i>S</i>tart.</h2><p>{settings.address.split(",").slice(0, 1)}, Ranaghat · {beforeOpening ? "Opening 1 January 2027, 10:00 AM" : `${clockLabel(settings.open)} to ${clockLabel(settings.close)}`}</p></div>
       <div className="button-row"><Link className="button light" href="/book"><CalendarDays size={17} /> Book a station</Link><a className="button ghost" href={settings.maps} target="_blank" rel="noreferrer"><MapPin size={17} /> Directions</a></div>
     </section></div>}
     <footer className="site-footer"><div className="site-width">
@@ -80,7 +81,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div><Brand name={settings.name} logo={settings.logo} /><p>Gaming, good food and time with your squad in Ranaghat.</p></div>
         <div><strong>Explore</strong><Link href="/arena">Gaming arena</Link><Link href="/book">Book a station</Link><Link href="/pricing">Rates & passes</Link><Link href="/cafe">{comingSoon ? "Café" : "Café menu"}</Link><Link href="/rewards">Rewards</Link><Link href="/gallery">Gallery</Link></div>
         <div><strong>At the café</strong>{!comingSoon && <><Link href="/dine"><QrCode size={15} /> Table ordering</Link><Link href="/dashboard">Player dashboard</Link></>}<Link href="/feedback">Leave feedback</Link><Link href="/about">About VIRTUX</Link>{!comingSoon && <Link href="/admin">Staff access</Link>}</div>
-        <div><strong>Find us</strong><p><MapPin size={16} /> {settings.address}</p><p><Clock3 size={16} /> {clockLabel(settings.open)} – {clockLabel(settings.close)}</p><a href={settings.maps} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={15} /></a>{settings.social && <a href={settings.social} target="_blank" rel="noreferrer">Social media <ArrowUpRight size={15} /></a>}</div>
+        <div><strong>Find us</strong><p><MapPin size={16} /> {settings.address}</p><p><Clock3 size={16} /> {clockLabel(settings.open)} – {clockLabel(settings.close)}{beforeOpening && ", from 1 January 2027"}</p><a href={settings.maps} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={15} /></a>{settings.social && <a href={settings.social} target="_blank" rel="noreferrer">Social media <ArrowUpRight size={15} /></a>}</div>
       </div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} {settings.name}</span><Link href="/contact">Contact & café policies</Link></div>
     </div></footer>
@@ -91,6 +92,7 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 export function OpenStatus() {
   const { data } = useHub();
+  if (service === "www" && data.now && data.now < opening) return <span className="status-pill wait"><i />Opening 1 January 2027</span>;
   const date = indiaDate(data.now), time = indiaTime(data.now);
   const open = !!data.now && time >= data.settings.open && time < data.settings.close && !data.settings.holidays.split(",").map(value => value.trim()).includes(date);
   return <span className={`status-pill ${open ? "good" : "dim"}`}><i />{data.now ? (open ? "Open now" : "Currently closed") : "Check opening hours"}</span>;
