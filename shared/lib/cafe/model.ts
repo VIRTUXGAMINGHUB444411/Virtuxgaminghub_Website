@@ -129,7 +129,7 @@ export interface Snapshot {
   bookings: Booking[]; sessions: Session[]; dining: Omit<Dining, "code">[]; orders: Order[];
   memberships: Membership[]; invoices: Invoice[]; transactions: Transaction[]; ledger: Ledger[];
   notices: Notice[]; reviews: Feedback[];
-  admin?: { campaigns: Campaign[]; reach: { person: string; offers: boolean }[]; passes: Omit<StartPass, "code">[]; people: Profile[]; audit: Audit[]; expenses: Expense[] };
+  admin?: { founder: string; campaigns: Campaign[]; reach: { person: string; offers: boolean }[]; passes: Omit<StartPass, "code">[]; people: Profile[]; audit: Audit[]; expenses: Expense[] };
 }
 
 export const permissions: Record<StaffRole, string[]> = {
