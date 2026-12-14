@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "@virtex/shared/components/Link";
-import { comingSoon, opening, service } from "@virtex/shared/lib/services";
+import Link from "@virtux/shared/components/Link";
+import { comingSoon, opening, service } from "@virtux/shared/lib/services";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, CalendarDays, Clock3, Coffee, Gamepad2, Gift, Map, MapPin, QrCode, Ticket, UserRound } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useHub } from "./client";
-import { indiaDate, indiaTime } from "@virtex/shared/lib/cafe/model";
+import { indiaDate, indiaTime } from "@virtux/shared/lib/cafe/model";
 
 const nav = [["/#map", "Map"], ["/arena", "Gaming"], ["/pricing", "Passes"], ["/cafe", "Café"], ["/rewards", "Rewards"]];
 const dock = [

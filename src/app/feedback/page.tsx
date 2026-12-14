@@ -1,10 +1,10 @@
 "use client";
 
 import { ComingSoon } from "@/components/ComingSoon";
-import { comingSoon } from "@virtex/shared/lib/services";
-import { formValues, useHub, useSubmit } from "@virtex/shared/components/hub/client";
-import { Empty, Field, Note, PageHeading, Select, TextArea, Toggle } from "@virtex/shared/components/hub/ui";
-import { dateLabel } from "@virtex/shared/lib/cafe/model";
+import { comingSoon } from "@virtux/shared/lib/services";
+import { formValues, useHub, useSubmit } from "@virtux/shared/components/hub/client";
+import { Empty, Field, Note, PageHeading, Select, TextArea, Toggle } from "@virtux/shared/components/hub/ui";
+import { dateLabel } from "@virtux/shared/lib/cafe/model";
 
 export default function FeedbackPage() {
   const { data, run } = useHub();

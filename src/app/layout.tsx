@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Document, icons, siteViewport } from "@virtex/shared/components/Document";
-import { Shell } from "@virtex/shared/components/hub/Shell";
+import { Document, icons, siteViewport } from "@virtux/shared/components/Document";
+import { Shell } from "@virtux/shared/components/hub/Shell";
 
 export const metadata: Metadata = {
   title: { default: "VIRTUX Gaming | Ranaghat", template: "%s | VIRTUX Gaming" },

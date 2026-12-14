@@ -1,6 +1,6 @@
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { ArrowUpRight } from "lucide-react";
-import { PageHeading } from "@virtex/shared/components/hub/ui";
+import { PageHeading } from "@virtux/shared/components/hub/ui";
 
 const images = [
   ["pc", "Gaming PCs"], ["console", "Console gaming"], ["racing", "Racing simulators"],

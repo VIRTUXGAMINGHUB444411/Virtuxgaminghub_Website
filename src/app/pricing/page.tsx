@@ -1,9 +1,9 @@
 "use client";
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { ArrowRight, CalendarDays, MessageCircle } from "lucide-react";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { Empty, PageHeading, SectionHeading, bookLink, categoryIcons, sessionPrices } from "@virtex/shared/components/hub/ui";
-import { categories, duration, money, rateFor, type Category } from "@virtex/shared/lib/cafe/model";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { Empty, PageHeading, SectionHeading, bookLink, categoryIcons, sessionPrices } from "@virtux/shared/components/hub/ui";
+import { categories, duration, money, rateFor, type Category } from "@virtux/shared/lib/cafe/model";
 
 export default function PricingPage() {
   const { data } = useHub();

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { CalendarDays } from "lucide-react";
-import { RewardsCard } from "@virtex/shared/components/hub/Account";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { PageHeading, SectionHeading } from "@virtex/shared/components/hub/ui";
-import { money } from "@virtex/shared/lib/cafe/model";
+import { RewardsCard } from "@virtux/shared/components/hub/Account";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { PageHeading, SectionHeading } from "@virtux/shared/components/hub/ui";
+import { money } from "@virtux/shared/lib/cafe/model";
 
 export default function RewardsPage() {
   const { data } = useHub();

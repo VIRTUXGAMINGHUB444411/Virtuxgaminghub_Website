@@ -1,4 +1,4 @@
-import type { CafeItem } from "@virtex/shared/data/cafeData";
+import type { CafeItem } from "@virtux/shared/data/cafeData";
 
 export const categories = {
   pc: "Gaming PC", pro: "High-end PC", ps5: "PlayStation 5", sim: "Sim Racing",
@@ -10,12 +10,12 @@ export type StaffRole = typeof staffRoles[number];
 export type Role = "Customer" | StaffRole;
 
 export interface Person {
-  id: string; name: string; email: string; phone: string; birthday: string; photo: string; address: string;
+  id: string; clerkId?: string; name: string; email: string; phone: string; birthday: string; photo: string; address: string;
   role: Role; active: boolean; created: number; password: string; minutes: number; purchased: number;
   emailVerified?: boolean; phoneVerified?: boolean; mfaSecret?: string; mfaLast?: number; recovery?: string[];
   stamps: number; notes: string; discount: number; shift: string; lastLogin?: number; mustReset?: boolean;
 }
-export type Profile = Omit<Person, "password" | "mfaSecret" | "mfaLast" | "recovery"> & { mfaEnabled: boolean };
+export type Profile = Omit<Person, "clerkId" | "password" | "mfaSecret" | "mfaLast" | "recovery"> & { mfaEnabled: boolean };
 export interface Station {
   id: string; name: string; category: Category; rate: number; weekend: number; peak: number; promo: number;
   packages?: Record<string, number>; minimum: number; maximum: number; active: boolean; maintenance: boolean; qr: boolean;
@@ -31,15 +31,22 @@ export interface OrderLine { id: string; name: string; quantity: number; price: 
 export interface Order {
   id: string; person: string; name: string; source: string; label: string; items: OrderLine[]; notes: string;
   created: number; status: typeof orderStates[number]; total: number; approvedAt?: number; approvedBy?: string;
+  /** When staff expect the food to be ready. */
+  readyAt?: number; cookedAt?: number; servedAt?: number;
 }
 export interface Product extends CafeItem {
-  available: boolean; stock: number | null; lowStock: number; photo: string; variants: string; archived?: boolean;
+  available: boolean; stock: number | null; lowStock: number; photo: string; variants: string; archived?: boolean; prep?: number;
 }
 export interface Session {
   id: string; person: string; name: string; station: string; label: string; category: Category;
   status: "Running" | "Paused" | "Ended" | "Expired" | "Cancelled"; start: number; end: number;
   remaining?: number; minutes: number; rate: number; total: number; discount: number; finished?: number;
-  booking?: string; fundedMinutes?: number; complimentaryMinutes?: number; extension?: number; reminders: number[]; wallet?: boolean; membership?: string; game?: string;
+  booking?: string; fundedMinutes?: number; complimentaryMinutes?: number; extension?: number; /** When the player asked staff to stop the timer. */ stopAsked?: number; reminders: number[]; wallet?: boolean; membership?: string; game?: string;
+}
+/** Lets one player start one session by scanning it. Only the digest of the code is kept. */
+export interface StartPass {
+  id: string; code: string; station: string; label: string; minutes: number; person: string; name: string; booking: string;
+  wallet: boolean; membership: string; game: string; actor: string; created: number; expires: number; used: string;
 }
 export interface Dining { id: string; table: string; expires: number; code: string; person: string; created: number }
 export interface Plan {
@@ -71,7 +78,22 @@ export interface Feedback {
   id: string; person: string; name: string; rating: number; category: string; comment: string;
   created: number; status: "Open" | "Resolved"; reply: string; public: boolean; scores: Record<string, number>;
 }
-export interface Notice { id: string; person: string; text: string; created: number; read: boolean }
+export interface Notice {
+  id: string; person: string; text: string; created: number; read: boolean;
+  /** Set when staff sent it as a campaign. `until` keeps it on the player's overview. */
+  campaign?: string; title?: string; link?: string; photo?: string; until?: number;
+}
+export interface Campaign {
+  id: string; title: string; text: string; link: string; photo: string; audience: string; actor: string; created: number;
+  people: number; phones: number; delivered: number; until?: number;
+}
+/** A browser that agreed to notifications. `offers` is the player's own choice about campaigns. */
+export interface Device { id: string; person: string; endpoint: string; p256dh: string; auth: string; offers: boolean; created: number }
+/** Where a campaign may lead. Only pages of our own. */
+export const campaignLinks: Record<string, string> = {
+  "/dine": "Food menu", "/book": "Book a station", "/pricing#passes": "Passes", "/dashboard?tab=Rewards": "Rewards", "/dashboard?tab=Notifications": "Notifications",
+};
+export const campaignAudiences: Record<string, string> = { all: "All players", passes: "Players with an active pass", quiet: "Not visited for 30 days", stamps: "Stamp card nearly full", one: "One player" };
 export interface Audit { id: string; actor: string; action: string; detail: string; created: number }
 export interface Expense { id: string; note: string; created: number; amount: number; method: PaymentMethod }
 export interface Settings {
@@ -84,24 +106,33 @@ export interface Settings {
   stampGaming: boolean; stampFood: boolean; stampPass: boolean; stampDiscounted: boolean;
   campaign: string; birthdayReward: string; notifications: boolean; peakStart: number; peakEnd: number; happy: number;
 }
+/** A signed-in browser. The id is a token digest, or the Clerk session id. */
+export interface Login { id: string; person: string; expires: number; touched: number }
+export interface Challenge { id: string; code: string; expires: number }
+/** The answer to a request that must not run twice. */
+export interface SavedRequest { id: string; response: string; created: number }
+export interface QrAccess { id: string; person: string; source: string; expires: number }
+export interface GatewayOrder { id: string; person: string; source: string; kind: string; amount: number; created: number; payment?: string }
 export interface Data {
   settings: Settings; people: Person[]; stations: Station[]; products: Product[]; bookings: Booking[];
-  sessions: Session[]; dining: Dining[]; orders: Order[]; plans: Plan[]; memberships: Membership[];
+  sessions: Session[]; dining: Dining[]; passes: StartPass[]; orders: Order[]; plans: Plan[]; memberships: Membership[];
   invoices: Invoice[]; transactions: Transaction[]; ledger: Ledger[]; reviews: Feedback[];
-  notices: Notice[]; audit: Audit[]; expenses: Expense[]; invoiceSequence: number;
+  notices: Notice[]; audit: Audit[]; expenses: Expense[]; campaigns: Campaign[]; invoiceSequence: number;
+  // Kept by the server only. A snapshot never includes these.
+  logins: Login[]; challenges: Challenge[]; requests: SavedRequest[]; devices: Device[]; qrAccess: QrAccess[]; gatewayOrders: GatewayOrder[];
 }
 export interface Snapshot {
-  now: number; settings: Settings; integrations?: { email: boolean; sms: boolean; payments: boolean }; user: Profile | null; permissions: string[];
+  now: number; settings: Settings; integrations?: { email: boolean; sms: boolean; payments: boolean; push?: string }; user: Profile | null; permissions: string[];
   stations: (Station & { status: string })[]; products: Product[]; plans: Plan[];
   bookings: Booking[]; sessions: Session[]; dining: Omit<Dining, "code">[]; orders: Order[];
   memberships: Membership[]; invoices: Invoice[]; transactions: Transaction[]; ledger: Ledger[];
   notices: Notice[]; reviews: Feedback[];
-  admin?: { people: Profile[]; audit: Audit[]; expenses: Expense[] };
+  admin?: { campaigns: Campaign[]; reach: { person: string; offers: boolean }[]; passes: Omit<StartPass, "code">[]; people: Profile[]; audit: Audit[]; expenses: Expense[] };
 }
 
 export const permissions: Record<StaffRole, string[]> = {
-  Owner: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "settings", "audit"],
-  Manager: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "audit"],
+  Owner: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "settings", "audit"],
+  Manager: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "audit"],
   Cashier: ["dashboard", "billing", "orders", "reports"],
   "Gaming Operator": ["dashboard", "stations", "sessions", "qr"],
   "Kitchen Staff": ["dashboard", "orders"],
@@ -113,6 +144,11 @@ export const isLive = (session: Session) => session.status === "Running" || sess
 export const remaining = (session: Session, now: number) =>
   session.status === "Paused" ? session.remaining ?? 0 : session.status === "Running" ? Math.max(0, session.end - now) : 0;
 export const orderBilled = (order: Order) => ["Approved", "Preparing", "Ready", "Served"].includes(order.status);
+/** Add-ons are written by staff as "Extra cheese +30". The part after the plus is added to the price. */
+export const variantList = (variants: string) => variants.split(",").map(value => value.trim()).filter(Boolean);
+/** Minutes a kitchen usually needs: the slowest dish, or a quarter of an hour when nobody has said. */
+export const prepMinutes = (items: { id: string }[], products: Product[]) => Math.max(0, ...items.map(item => products.find(product => product.id === item.id)?.prep ?? 0)) || 15;
+export const variantPrice = (variant: string) => Number(variant.match(/\+\s*₹?\s*(\d+(?:\.\d{1,2})?)$/)?.[1] ?? 0);
 export const money = (amount: number) => new Intl.NumberFormat("en-IN", {
   style: "currency", currency: "INR", maximumFractionDigits: amount % 1 ? 2 : 0, minimumFractionDigits: 0,
 }).format(amount);

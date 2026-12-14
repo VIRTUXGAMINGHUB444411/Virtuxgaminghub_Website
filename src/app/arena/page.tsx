@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { ArrowRight, CalendarDays, Search } from "lucide-react";
 import { GAMES_DATA } from "@/data/gamesData";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { OpenStatus } from "@virtex/shared/components/hub/Shell";
-import { PriceList } from "@virtex/shared/components/hub/PriceList";
-import { Empty, PageHeading, SectionHeading, ZoneCard, bookLink } from "@virtex/shared/components/hub/ui";
-import { categories, rateFor, type Category } from "@virtex/shared/lib/cafe/model";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { OpenStatus } from "@virtux/shared/components/hub/Shell";
+import { PriceList } from "@virtux/shared/components/hub/PriceList";
+import { Empty, PageHeading, SectionHeading, ZoneCard, bookLink } from "@virtux/shared/components/hub/ui";
+import { categories, rateFor, type Category } from "@virtux/shared/lib/cafe/model";
 
 export default function ArenaPage() {
   const { data, ready } = useHub();

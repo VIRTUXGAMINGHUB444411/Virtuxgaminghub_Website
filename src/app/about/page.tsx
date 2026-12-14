@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { ArrowUpRight, Coffee, Film, Gamepad2 } from "lucide-react";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { PageHeading } from "@virtex/shared/components/hub/ui";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { PageHeading } from "@virtux/shared/components/hub/ui";
 
 export default function AboutPage() {
   const { data } = useHub();

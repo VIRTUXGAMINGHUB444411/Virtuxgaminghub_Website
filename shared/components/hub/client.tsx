@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { initialData } from "@virtex/shared/lib/cafe/seed";
-import { service } from "@virtex/shared/lib/services";
-import type { Snapshot } from "@virtex/shared/lib/cafe/model";
+import { initialData } from "@virtux/shared/lib/cafe/seed";
+import { clerkAuth, service } from "@virtux/shared/lib/services";
+import type { Snapshot } from "@virtux/shared/lib/cafe/model";
 
 const seed = initialData();
 const initial: Snapshot = {
@@ -12,7 +12,10 @@ const initial: Snapshot = {
   products: seed.products, plans: seed.plans, bookings: [], sessions: [], dining: [], orders: [],
   memberships: [], invoices: [], transactions: [], ledger: [], notices: [], reviews: [],
 };
+type ClerkWindow = Window & { Clerk?: { session?: { getToken: () => Promise<string | null> } | null } };
 export async function api<T>(url = "/api/cafe", body?: Record<string, unknown>): Promise<T> {
+  // A Clerk token lasts a minute. Asking for it first renews the cookie after the page has been asleep.
+  if (clerkAuth) await (window as ClerkWindow).Clerk?.session?.getToken().catch(() => null);
   const result = await fetch(url, body ? {
     method: "POST", headers: { "Content-Type": "application/json", "x-virtux-request": "1" },
     body: JSON.stringify(body),
@@ -31,6 +34,8 @@ export function HubProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [online, setOnline] = useState(true);
   const sequence = useRef(0);
+  const loadedAt = useRef(0);
+  const version = useRef("");
   const refresh = useCallback(async () => {
     const request = ++sequence.current;
     try {
@@ -38,6 +43,7 @@ export function HubProvider({ children }: { children: ReactNode }) {
       if (request !== sequence.current) return;
       setData(next);
       setOnline(true);
+      loadedAt.current = Date.now();
     } catch {
       if (request === sequence.current) setOnline(false);
     } finally {
@@ -53,10 +59,24 @@ export function HubProvider({ children }: { children: ReactNode }) {
       const clock = window.setInterval(tick, 60000);
       return () => clearInterval(clock);
     }
+    // Every two seconds an open screen asks only whether anything changed. The café itself is downloaded
+    // again when it did, and once a minute for things that change with the clock.
+    let busy = false;
+    const check = async () => {
+      if (busy || document.visibilityState !== "visible") return;
+      busy = true;
+      try {
+        const result = await fetch("/api/cafe?version", { cache: "no-store" });
+        const next = result.ok ? (await result.json() as { version: string }).version : "";
+        if (!next) setOnline(false);
+        else if (next !== version.current || Date.now() - loadedAt.current > 60000) { version.current = next; await refresh(); }
+      } catch { setOnline(false); } finally { busy = false; }
+    };
+    const wake = () => { loadedAt.current = 0; void check(); };
     void refresh();
-    const poll = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 6000);
-    window.addEventListener("focus", refresh);
-    return () => { clearInterval(poll); window.removeEventListener("focus", refresh); };
+    const poll = window.setInterval(check, 2000);
+    window.addEventListener("focus", wake);
+    return () => { clearInterval(poll); window.removeEventListener("focus", wake); };
   }, [refresh]);
   const staff = data.permissions.length > 0;
   useEffect(() => {

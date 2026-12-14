@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 import { Gift, MapPin, MessageCircle, Phone } from "lucide-react";
-import { opening } from "@virtex/shared/lib/services";
-import Link from "@virtex/shared/components/Link";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { clockLabel } from "@virtex/shared/components/hub/Shell";
-import { PageHeading } from "@virtex/shared/components/hub/ui";
+import { opening } from "@virtux/shared/lib/services";
+import Link from "@virtux/shared/components/Link";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { clockLabel } from "@virtux/shared/components/hub/Shell";
+import { PageHeading } from "@virtux/shared/components/hub/ui";
 import { useCountdown } from "./useCountdown";
 
 function Countdown() {

@@ -1,5 +1,5 @@
-import { CAFE_ITEMS } from "@virtex/shared/data/cafeData";
-import { MEMBERSHIP_LIMITED_MONTHLY, MEMBERSHIP_LIMITED_WEEKLY, PC_NORMAL_RATES, PS5_EXTRA_CONTROLLER_RATES, PS5_NORMAL_RATES, MOVIE_RATES, SIMULATOR_RATES } from "@virtex/shared/data/pricingData";
+import { CAFE_ITEMS } from "@virtux/shared/data/cafeData";
+import { MEMBERSHIP_LIMITED_MONTHLY, MEMBERSHIP_LIMITED_WEEKLY, PC_NORMAL_RATES, PS5_EXTRA_CONTROLLER_RATES, PS5_NORMAL_RATES, MOVIE_RATES, SIMULATOR_RATES } from "@virtux/shared/data/pricingData";
 import type { Category, Data, Plan, Station } from "./model";
 
 /** The multiplayer pod is a PS5 with one extra controller. */
@@ -58,7 +58,8 @@ export function initialData(): Data {
       stampDiscounted: true, campaign: "", birthdayReward: "", notifications: true, peakStart: 17, peakEnd: 21, happy: 0,
     },
     people: [], stations, products: CAFE_ITEMS.map(item => ({ ...item, available: true, stock: null, lowStock: 5, photo: "", variants: "" })),
-    plans, bookings: [], sessions: [], dining: [], orders: [], memberships: [], invoices: [], transactions: [],
+    plans, bookings: [], sessions: [], dining: [], passes: [], devices: [], campaigns: [], orders: [], memberships: [], invoices: [], transactions: [],
     ledger: [], reviews: [], notices: [], audit: [], expenses: [], invoiceSequence: 1000,
+    logins: [], challenges: [], requests: [], qrAccess: [], gatewayOrders: [],
   };
 }

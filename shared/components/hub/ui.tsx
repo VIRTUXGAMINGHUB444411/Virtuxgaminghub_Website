@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, CircleAlert, Coffee, Gamepad2, Gauge, Headset, Monitor, Users, Film } from "lucide-react";
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
-import { categories, duration, money, type Category, type Station } from "@virtex/shared/lib/cafe/model";
+import { categories, duration, money, type Category, type Station } from "@virtux/shared/lib/cafe/model";
 
 export const categoryIcons = { pc: Monitor, pro: Monitor, ps5: Gamepad2, sim: Gauge, vr: Headset, group: Users, cinema: Film };
 export const categoryImages: Record<Category, string> = {

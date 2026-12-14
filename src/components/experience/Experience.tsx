@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Minus, Plus, X } from "lucide-react";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { comingSoon } from "@virtex/shared/lib/services";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { comingSoon } from "@virtux/shared/lib/services";
 import { useCountdown } from "../useCountdown";
 import { chapters } from "./timeline";
 import { initialScreen, runExperience } from "./controls";

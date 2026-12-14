@@ -1,10 +1,10 @@
 "use client";
 
-import { opening } from "@virtex/shared/lib/services";
-import Link from "@virtex/shared/components/Link";
+import { opening } from "@virtux/shared/lib/services";
+import Link from "@virtux/shared/components/Link";
 import { ArrowUpRight, Clock3, Mail, MapPin, Phone } from "lucide-react";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { PageHeading } from "@virtex/shared/components/hub/ui";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { PageHeading } from "@virtux/shared/components/hub/ui";
 
 export default function ContactPage() {
   const { data: { now, settings } } = useHub();

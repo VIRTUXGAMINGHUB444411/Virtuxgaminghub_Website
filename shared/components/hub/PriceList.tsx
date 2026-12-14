@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "@virtex/shared/components/Link";
+import Link from "@virtux/shared/components/Link";
 import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, MessageCircle } from "lucide-react";
 import {
   MEMBERSHIP_LIMITED_MONTHLY, MEMBERSHIP_LIMITED_WEEKLY, MEMBERSHIP_UNLIMITED, PC_SUBSCRIPTIONS, PRICING_RULES,
   PS5_DUO_SUBSCRIPTIONS, PS5_EXTRA_CONTROLLER_RATES, PS5_SUBSCRIPTIONS, type SubscriptionPack,
-} from "@virtex/shared/data/pricingData";
-import { categories, duration, money, rateFor, type Category } from "@virtex/shared/lib/cafe/model";
-import { comingSoon } from "@virtex/shared/lib/services";
+} from "@virtux/shared/data/pricingData";
+import { categories, duration, money, rateFor, type Category } from "@virtux/shared/lib/cafe/model";
+import { comingSoon } from "@virtux/shared/lib/services";
 import { useHub } from "./client";
 import { bookLink, categoryIcons, sessionPrices } from "./ui";
 

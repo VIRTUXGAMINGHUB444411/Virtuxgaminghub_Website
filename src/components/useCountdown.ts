@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { opening } from "@virtex/shared/lib/services";
+import { opening } from "@virtux/shared/lib/services";
 
 /** Time left until the doors open. `left` is null until the page runs, because the built HTML cannot know the time. */
 export function useCountdown() {

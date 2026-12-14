@@ -8,6 +8,8 @@ export const origins: Record<Service, string> = {
   admin: process.env.NEXT_PUBLIC_ADMIN_URL!,
 };
 export const service = process.env.NEXT_PUBLIC_SERVICE as Service;
+/** Clerk handles sign-in once its key is set. Without it the local sign-in is used. */
+export const clerkAuth = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 /** The café first opens its doors at this moment. */
 export const opening = Date.parse("2027-01-01T10:00:00+05:30");
 /** The public website ships first. Until NEXT_PUBLIC_OPEN is "1", its links to the other services open /coming-soon. */
@@ -15,7 +17,7 @@ export const comingSoon = service === "www" && process.env.NEXT_PUBLIC_OPEN !== 
 
 const owners: [RegExp, Service][] = [
   [/^\/(sign-in|sign-out|continue|account)$/, "auth"],
-  [/^\/(dashboard|book|dine)$|^\/station\//, "app"],
+  [/^\/(dashboard|book|dine)$|^\/(station|start)(\/|$)/, "app"],
 ];
 
 /** The full address of a page, whichever service it belongs to. */

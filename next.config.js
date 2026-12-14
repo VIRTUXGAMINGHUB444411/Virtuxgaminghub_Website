@@ -23,7 +23,7 @@ module.exports = phase => ({
   },
   webpack: config => {
     config.resolve.alias["@"] = path.resolve(__dirname, "src");
-    config.resolve.alias["@virtex/shared"] = shared;
+    config.resolve.alias["@virtux/shared"] = shared;
     return config;
   },
   ...(phase === PHASE_DEVELOPMENT_SERVER

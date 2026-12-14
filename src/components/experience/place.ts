@@ -2,7 +2,7 @@
 // lands on the same spot instead of replaying the entrance.
 export type Place = { position: number; map: { x: number; y: number; zoom: number }; muted: boolean; poster?: string; pins?: string[] };
 
-const key = "virtex-place";
+const key = "virtux-place";
 const wholeMap: Place = { position: 100, map: { x: 0, y: 0, zoom: 1 }, muted: false };
 let kept: Place | undefined;
 

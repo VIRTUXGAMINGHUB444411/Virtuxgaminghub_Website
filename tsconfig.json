@@ -21,7 +21,7 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@virtex/shared/*": ["../packages/shared/*", "./shared/*"]
+      "@virtux/shared/*": ["../packages/shared/*", "./shared/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

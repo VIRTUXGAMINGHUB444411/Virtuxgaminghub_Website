@@ -1,12 +1,12 @@
 "use client";
 
 import { ComingSoon } from "@/components/ComingSoon";
-import { comingSoon } from "@virtex/shared/lib/services";
-import Link from "@virtex/shared/components/Link";
+import { comingSoon } from "@virtux/shared/lib/services";
+import Link from "@virtux/shared/components/Link";
 import { Clock3, MapPin, QrCode } from "lucide-react";
-import { useHub } from "@virtex/shared/components/hub/client";
-import { Menu } from "@virtex/shared/components/hub/Menu";
-import { OpenStatus, clockLabel } from "@virtex/shared/components/hub/Shell";
+import { useHub } from "@virtux/shared/components/hub/client";
+import { Menu } from "@virtux/shared/components/hub/Menu";
+import { OpenStatus, clockLabel } from "@virtux/shared/components/hub/Shell";
 
 export default function CafePage() {
   const { data: { settings } } = useHub();
