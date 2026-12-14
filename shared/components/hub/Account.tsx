@@ -2,7 +2,7 @@
 
 import Link from "@virtux/shared/components/Link";
 import { Gift, UserRound } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { clock, dateLabel, money, paid, type Profile } from "@virtux/shared/lib/cafe/model";
 import { clerkAuth } from "@virtux/shared/lib/services";
 import { formValues, useHub, useSubmit } from "./client";
@@ -85,12 +85,12 @@ export async function imageFromForm(values: Record<string, FormDataEntryValue>, 
   const { [`${field}File`]: discarded, ...rest } = values;
   return { ...rest, [field]: photo };
 }
-export function ProfileForm({ user }: { user: Profile }) {
+export function ProfileForm({ user, picture }: { user: Profile; picture?: ReactNode }) {
   const { run } = useHub();
   const form = useSubmit();
   return <section className="panel stack">
     <div className="row-between row-wrap"><div><h2>Player profile</h2><p>{user.id} · Joined {dateLabel(user.created)}</p></div>
-      {user.photo ? <img src={user.photo} alt="" className="avatar" /> : <div className="avatar"><UserRound size={27} /></div>}</div>
+      {picture ?? (user.photo ? <img src={user.photo} alt="" className="avatar" /> : <div className="avatar"><UserRound size={27} /></div>)}</div>
     <form className="form" onSubmit={event => { const values = formValues(event); void form.submit(async () => run("profile.save", await imageFromForm({ ...values, photo: values.photo || user.photo })), "Profile saved."); }}>
       <div className="form-grid"><Field label="Full name" name="name" defaultValue={user.name} required />
         <Field label={clerkAuth ? "Email (change it under Sign-in & Security)" : "Email"} name="email" type="email" defaultValue={user.email} readOnly={clerkAuth} required />

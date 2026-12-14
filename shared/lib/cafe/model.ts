@@ -173,6 +173,12 @@ export function rateFor(station: Station, timestamp: number, settings: Settings)
   if (station.weekend > 0 && [0, 6].includes(time.getUTCDay())) return station.weekend;
   return Math.round(station.rate * (100 - settings.happy) / 100 * 100) / 100;
 }
+/** Rings around a player's picture, earned by what they have paid in total, in rupees. */
+export const tiers = [{ id: "silver", name: "Silver", from: 1000 }, { id: "gold", name: "Gold", from: 3000 }, { id: "platinum", name: "Platinum", from: 5000 }] as const;
+export const tierFor = (spent: number) => tiers.findLast(entry => spent >= entry.from);
+/** Money received from one person, less refunds. Unpaid bills do not count. */
+export const netPaid = (person: string, transactions: Transaction[]) => Math.round(transactions
+  .filter(entry => entry.person === person).reduce((sum, entry) => sum + (entry.type === "Refund" ? -entry.amount : entry.amount), 0) * 100) / 100;
 export const paid = (invoice: Invoice, transactions: Transaction[]) => Math.round(transactions
   .filter(transaction => transaction.invoice === invoice.id)
   .reduce((sum, transaction) => sum + (transaction.type === "Refund" ? -transaction.amount : transaction.amount), 0) * 100) / 100;
