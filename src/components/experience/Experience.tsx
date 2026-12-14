@@ -141,7 +141,7 @@ export default function Experience() {
             <Link href="/arena">Gaming arena</Link><Link href="/pricing">Pricing & passes</Link>
             <Link href="/cafe">{comingSoon?"Café (soon)":"Café menu"}</Link>{!comingSoon&&<Link href="/dine">Table ordering</Link>}
             <Link href="/rewards">Rewards</Link><Link href="/dashboard">{comingSoon?"Login (soon)":"My account"}</Link>
-            <Link href="/contact">Contact</Link>{!comingSoon&&<Link href="/admin">Staff access</Link>}
+            <Link href="/contact">Contact</Link>
           </nav>
           <div className="vx-dock-row">
             <button type="button" className="vx-emblem" aria-label="VIRTUX Gaming home" onClick={()=>{api.current?.jump(0);setMenu(false);}}><img alt="" src="/icon-64.png"/></button>

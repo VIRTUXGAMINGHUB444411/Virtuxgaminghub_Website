@@ -80,7 +80,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="footer-grid">
         <div><Brand name={settings.name} logo={settings.logo} /><p>Gaming, good food and time with your squad in Ranaghat.</p></div>
         <div><strong>Explore</strong><Link href="/arena">Gaming arena</Link><Link href="/book">Book a station</Link><Link href="/pricing">Rates & passes</Link><Link href="/cafe">{comingSoon ? "Café" : "Café menu"}</Link><Link href="/rewards">Rewards</Link><Link href="/gallery">Gallery</Link></div>
-        <div><strong>At the café</strong>{!comingSoon && <><Link href="/dine"><QrCode size={15} /> Table ordering</Link><Link href="/dashboard">Player dashboard</Link></>}<Link href="/feedback">Leave feedback</Link><Link href="/about">About VIRTUX</Link>{!comingSoon && <Link href="/admin">Staff access</Link>}</div>
+        <div><strong>At the café</strong>{!comingSoon && <><Link href="/dine"><QrCode size={15} /> Table ordering</Link><Link href="/dashboard">Player dashboard</Link></>}<Link href="/feedback">Leave feedback</Link><Link href="/about">About VIRTUX</Link></div>
         <div><strong>Find us</strong><p><MapPin size={16} /> {settings.address}</p><p><Clock3 size={16} /> {clockLabel(settings.open)} – {clockLabel(settings.close)}{beforeOpening && ", from 1 January 2027"}</p><a href={settings.maps} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={15} /></a>{settings.social && <a href={settings.social} target="_blank" rel="noreferrer">Social media <ArrowUpRight size={15} /></a>}</div>
       </div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} {settings.name}</span><Link href="/contact">Contact & café policies</Link></div>

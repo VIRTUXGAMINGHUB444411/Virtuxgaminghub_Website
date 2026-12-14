@@ -431,15 +431,6 @@ tr:last-child td { border-bottom: 0; }
 .auth-page { max-width: 500px; padding-block: 138px 72px; }
 .auth-page .page-heading { margin-bottom: 28px; }
 .auth-page h1 { font-size: clamp(60px, 9vw, 92px); }
-.auth-card { gap: 20px; }
-.google { width: 100%; min-height: 50px; border: 0; background: #fff; color: #1f1f1f; } .google:not(:disabled):hover { background: #f1ebea; }
-.or { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13px; } .or::before, .or::after { content: ""; flex: 1; height: 1px; background: #ffffff21; }
-.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
-.auth-links button { min-height: 36px; padding: 0; border: 0; background: none; color: #ff9c8d; font-size: 14px; font-weight: 500; } .auth-links button:hover { color: #fff; }
-.otp { font: 600 26px/1 var(--mono) !important; letter-spacing: .34em; text-align: center; }
-.pass-field { position: relative; } .pass-field input { padding-right: 52px; }
-.pass-field button { position: absolute; right: 4px; bottom: 3px; display: grid; place-items: center; width: 42px; height: 40px; border: 0; background: none; color: var(--muted); }
-#clerk-captcha:empty { display: none; }
 .timer { font: 300 clamp(50px, 8vw, 84px)/1 var(--display); color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
 .info-image { width: 100%; max-height: 430px; object-fit: cover; border-radius: 32px; }
 .review-stars { color: #ffbf47; letter-spacing: .15em; }
