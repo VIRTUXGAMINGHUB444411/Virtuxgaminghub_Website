@@ -1,5 +1,5 @@
 import type { Viewport } from "next";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-ext-500.css";
@@ -15,6 +15,6 @@ export const icons = { icon: "/icon-64.png", apple: "/apple-touch-icon.png" };
 export const siteViewport: Viewport = { themeColor: "#070405", viewportFit: "cover" };
 
 /** The page frame every service shares: fonts, styles and live café data. */
-export function Document({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><HubProvider>{children}</HubProvider></body></html>;
+export function Document({ children, Provider = HubProvider }: { children: ReactNode; Provider?: ComponentType<{ children: ReactNode }> }) {
+  return <html lang="en"><body><Provider>{children}</Provider></body></html>;
 }

@@ -17,7 +17,7 @@ export const comingSoon = service === "www" && process.env.NEXT_PUBLIC_OPEN !== 
 
 const owners: [RegExp, Service][] = [
   [/^\/(sign-in|sign-out|continue|account)$/, "auth"],
-  [/^\/(dashboard|book|dine)$|^\/(station|start)(\/|$)/, "app"],
+  [/^\/(dashboard|book|dine)$|^\/(station|start|q)(\/|$)/, "app"],
 ];
 
 /** The full address of a page, whichever service it belongs to. */

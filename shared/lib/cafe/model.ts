@@ -96,6 +96,8 @@ export const campaignLinks: Record<string, string> = {
 export const campaignAudiences: Record<string, string> = { all: "All players", passes: "Players with an active pass", quiet: "Not visited for 30 days", stamps: "Stamp card nearly full", one: "One player" };
 export interface Audit { id: string; actor: string; action: string; detail: string; created: number }
 export interface Expense { id: string; note: string; created: number; amount: number; method: PaymentMethod }
+/** A printed QR code holds only /q/<id>. Where that leads is kept here, so staff can change it at any time. */
+export interface QrLink { id: string; name: string; target: string; active: boolean; updated: number }
 export interface Settings {
   name: string; logo: string; favicon: string; banner: string; accent: string; address: string; phone: string;
   email: string; social: string; maps: string; open: string; close: string; holidays: string;
@@ -104,7 +106,7 @@ export interface Settings {
   printer: "A4" | "58mm" | "80mm"; diningQr: boolean; qrMinutes: number; maxIdle: number;
   stampThreshold: number; stampPurchase: number; rewardSize: number; reward: string; rewardDays: number; loyalty: boolean;
   stampGaming: boolean; stampFood: boolean; stampPass: boolean; stampDiscounted: boolean;
-  campaign: string; birthdayReward: string; notifications: boolean; peakStart: number; peakEnd: number; happy: number;
+  campaign: string; birthdayReward: string; notifications: boolean; peakStart: number; peakEnd: number; happy: number; links?: QrLink[];
 }
 /** A signed-in browser. The id is a token digest, or the Clerk session id. */
 export interface Login { id: string; person: string; expires: number; touched: number }
@@ -131,7 +133,7 @@ export interface Snapshot {
 }
 
 export const permissions: Record<StaffRole, string[]> = {
-  Owner: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "settings", "audit"],
+  Owner: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "settings", "backup", "audit"],
   Manager: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "audit"],
   Cashier: ["dashboard", "billing", "orders", "reports"],
   "Gaming Operator": ["dashboard", "stations", "sessions", "qr"],
@@ -140,6 +142,13 @@ export const permissions: Record<StaffRole, string[]> = {
 };
 export const allowed = (person: Pick<Person, "role"> | null, area: string) =>
   !!person && person.role !== "Customer" && permissions[person.role].includes(area);
+/** Every QR code of the café: dining, one for each station, and the ones staff added. */
+export function qrCodes(settings: Settings, stations: Pick<Station, "id" | "name">[]): (QrLink & { fixed: boolean; home: string })[] {
+  const links = settings.links ?? [];
+  const fixed = [{ id: "dine", name: "Common dining QR", home: "/dine" }, ...stations.map(entry => ({ id: entry.id, name: entry.name, home: `/station/${entry.id}` }))];
+  return [...fixed.map(entry => ({ target: entry.home, active: true, updated: 0, ...links.find(link => link.id === entry.id), ...entry, fixed: true })),
+    ...links.filter(link => !fixed.some(entry => entry.id === link.id)).map(link => ({ ...link, fixed: false, home: "" }))];
+}
 export const isLive = (session: Session) => session.status === "Running" || session.status === "Paused";
 export const remaining = (session: Session, now: number) =>
   session.status === "Paused" ? session.remaining ?? 0 : session.status === "Running" ? Math.max(0, session.end - now) : 0;
