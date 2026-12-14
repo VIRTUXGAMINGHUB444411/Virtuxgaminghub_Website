@@ -1,5 +1,5 @@
 import * as T from "three";
-import { createHand } from "./hand";
+import { createHand } from "@virtux/shared/lib/hand";
 import { fragment, vertex } from "./composite";
 import { smooth, type Timeline } from "./timeline";
 import { createStory } from "./story";

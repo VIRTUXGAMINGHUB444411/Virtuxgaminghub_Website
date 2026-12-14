@@ -8,7 +8,7 @@ const target = path.resolve(__dirname, "../shared");
 const files = [
   "components/Document.tsx", "components/Link.tsx",
   ...["Account", "Menu", "PriceList", "Shell", "client", "ui"].map(name => `components/hub/${name}.tsx`),
-  "data/cafeData.ts", "data/pricingData.ts", "lib/services.ts", "lib/cafe/model.ts", "lib/cafe/seed.ts",
+  "data/cafeData.ts", "data/pricingData.ts", "lib/services.ts", "lib/hand.ts", "lib/cafe/model.ts", "lib/cafe/seed.ts",
   "styles/globals.css", "tailwind.config.js",
 ];
 if (source !== target) {
