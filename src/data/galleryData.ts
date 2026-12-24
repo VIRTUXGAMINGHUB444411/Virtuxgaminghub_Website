@@ -49,18 +49,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     bgGradient: 'from-amber-950/70 via-orange-950/40 to-black',
   },
   {
-    id: 'gal-4',
-    title: 'Private Dolby Cinema Suite',
-    category: 'cinema',
-    categoryLabel: 'OTT & Cinema',
-    tagline: 'Giant 4K Projection · 7.2 Dolby Atmos Sound',
-    specs: '150-inch 4K Laser Projection · 7.2 Channel Dolby Atmos Surround · Plush Recliners · Netflix/Prime/Hotstar',
-    description: 'Enjoy web series, blockbusters, and live esports finals with your entire squad in private air-conditioned acoustic comfort.',
-    icon: 'cinema',
-    accent: '#ec4899',
-    bgGradient: 'from-pink-950/70 via-rose-950/40 to-black',
-  },
-  {
     id: 'gal-5',
     title: 'Gamer Café & Mocktail Bar',
     category: 'cafe',

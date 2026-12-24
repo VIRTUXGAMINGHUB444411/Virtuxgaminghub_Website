@@ -39,7 +39,7 @@ export function RewardsCard() {
     {data.settings.loyalty ? <>
       <StampRow count={liveBalance} size={required} player={data.user?.id} />
       <p>Earn {data.settings.stampPurchase} {data.settings.stampPurchase === 1 ? "stamp" : "stamps"} for every {money(data.settings.stampThreshold)} of eligible paid purchases. Redeem {required} at a time.{rewardDays > 0 ? ` Stamps count toward rewards for ${rewardDays} days.` : ""}</p>
-      {data.user?.role === "Customer" ? <button className="button light" disabled={liveBalance < required || form.busy} onClick={() => void form.submit(() => run("reward.redeem"), "Reward redeemed. Show the code in your reward history at the counter.")}>Redeem reward</button> :
+      {data.user?.role === "Customer" ? <button className="button light" disabled={!data.settings.launched || liveBalance < required || form.busy} onClick={() => void form.submit(() => run("reward.redeem"), "Reward redeemed. Show the code in your reward history at the counter.")}>Redeem reward</button> :
         <Link href="/dashboard?tab=Rewards" className="button light">See your stamps</Link>}
       <Note error={form.error} message={form.message} />
     </> : <p>The loyalty programme is currently paused.</p>}

@@ -46,6 +46,8 @@ export const CAFE_ITEMS: CafeItem[] = [
   { id: 's7', name: 'Classic Crispy Chicken Burger', category: 'snacks', price: 120, description: 'Fried chicken patty, chipotle mayo, lettuce in toasted bun.', isVeg: false },
   { id: 's8', name: 'Grilled Paneer Tikka Sandwich', category: 'snacks', price: 100, description: 'Spiced cottage cheese, mint chutney and cheese slices.', isVeg: true },
   { id: 's9', name: 'Mozzarella Cheese Sticks (4 pcs)', category: 'snacks', price: 110, description: 'Crispy crumb-coated stringy cheese with marinara sauce.', isVeg: true },
+  { id: 's10', name: 'Cheesy Garlic Bread (4 pcs)', category: 'snacks', price: 100, description: 'Toasted garlic butter bread with melted mozzarella and herbs.', isVeg: true, badge: 'New' },
+  { id: 's11', name: 'Margherita Pizza (8")', category: 'snacks', price: 180, description: 'Tomato sauce, mozzarella and fresh basil on a thin crispy base.', isVeg: true, popular: true },
 
   // Cakes & Desserts
   { id: 'd1', name: 'Molten Choco Lava Cake', category: 'cakes', price: 90, description: 'Warm cocoa sponge with a center of oozing chocolate.', isVeg: true, popular: true },
@@ -53,6 +55,9 @@ export const CAFE_ITEMS: CafeItem[] = [
   { id: 'd3', name: 'Red Velvet Cream Cheese Pastry', category: 'cakes', price: 95, description: 'Classic velvety crimson sponge with tangy cream frosting.', isVeg: true },
   { id: 'd4', name: 'Belgian Waffle with Nutella & Choco chips', category: 'cakes', price: 120, description: 'Golden crisp waffle loaded with hazelnut spread.', isVeg: true },
   { id: 'd5', name: 'Chilled Oreo Milkshake', category: 'cakes', price: 100, description: 'Thick creamy shake blended with real Oreo cookies.', isVeg: true },
+  { id: 'd6', name: 'Classic Tiramisu Jar', category: 'cakes', price: 140, description: 'Espresso-soaked sponge, mascarpone cream and dark cocoa shavings.', isVeg: true, badge: 'New' },
+  { id: 'd7', name: 'Baked New York Cheesecake', category: 'cakes', price: 150, description: 'Dense, creamy cheesecake on a buttery biscuit base.', isVeg: true },
+  { id: 'd8', name: 'Dark Chocolate Mousse Cup', category: 'cakes', price: 110, description: 'Silky whipped dark chocolate, chilled and topped with cocoa.', isVeg: true, badge: 'New' },
 
   // Gamer Combos
   {

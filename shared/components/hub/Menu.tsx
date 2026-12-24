@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "@virtux/shared/components/Link";
 import { ArrowRight, ChevronDown, Clock3, Minus, Plus, Search, ShoppingBag, Star, UtensilsCrossed, X } from "lucide-react";
 import { money, variantList, variantPrice, type Product } from "@virtux/shared/lib/cafe/model";
-import { useHub, useSubmit } from "./client";
+import { useDesk, useHub, useSubmit } from "./client";
+import { DeskBanner } from "./DeskBanner";
 import { CAFE_ITEMS } from "@virtux/shared/data/cafeData";
 import { Empty, Note, menuImages, menuNames } from "./ui";
 
@@ -40,6 +41,7 @@ export interface OrderAccess { source: string; token: string }
 /** Without `getAccess` this is a menu to read: no basket, and ordering happens in the player app. */
 export function Menu({ getAccess, place, onOrdered }: { getAccess?: () => Promise<OrderAccess>; /** Where the food goes, shown in the basket. */ place?: ReactNode; onOrdered?: () => void }) {
   const { data, run } = useHub();
+  const desk = useDesk("cafe");
   const [closed, setClosed] = useState<string[]>([]);
   const [choosing, setChoosing] = useState<Product | null>(null);
   const [browsing, setBrowsing] = useState(false);
@@ -131,6 +133,7 @@ export function Menu({ getAccess, place, onOrdered }: { getAccess?: () => Promis
         <Link className="button primary" href="/dine">Order from my account <ArrowRight size={17} /></Link></section>}
     </div>
     {getAccess && <aside className={`basket ${basketOpen ? "open" : ""}`} id="basket" aria-label="Your basket">
+      <DeskBanner desk="cafe" />
       <div className="row-between"><h2>Your order{count > 0 && <small> · {count} {count === 1 ? "item" : "items"}</small>}</h2><button type="button" className="icon-button basket-close" aria-label="Close basket" onClick={() => setBasketOpen(false)}><X size={18} /></button></div>
       {lines.length ? <><ul className="basket-lines">{lines.map(line => <li key={`${line.id}:${line.variant}`}><Veg item={line.item} /><div className="basket-name"><strong>{line.item.name}</strong>{line.variant && <small>{line.variant}</small>}</div>
           <Quantity name={line.item.name} value={line.quantity} change={delta => change(line.item, line.variant, delta)} /><span className="basket-price">{money(line.quantity * (line.item.price + variantPrice(line.variant)))}</span></li>)}</ul>
@@ -138,13 +141,13 @@ export function Menu({ getAccess, place, onOrdered }: { getAccess?: () => Promis
         {place}
         <div className="bill-lines"><div><span>To pay at the counter</span><strong>{money(total)}</strong></div></div></> : !form.message && <Empty>Your basket is empty. Add something from the menu.</Empty>}
       <Note error={form.error} message={form.message} />
-      {lines.length > 0 && <button type="button" className="button primary" disabled={form.busy} onClick={async () => {
+      {lines.length > 0 && <button type="button" className="button primary" disabled={form.busy || !desk.open} onClick={async () => {
         const result = await form.submit(async () => {
           const access = await getAccess();
           return run<{ id: string }>("order.create", { ...access, items: lines.map(({ id, quantity, variant }) => ({ id, quantity, variant })), notes });
         }, "Order sent to the café.");
         if (result) { setCart([]); setNotes(""); setBasketOpen(false); onOrdered?.(); }
-      }}>{form.busy ? "Sending…" : <>Place order · {money(total)}</>}</button>}
+      }}>{!desk.open ? (desk.soon ? "Order at the counter" : "Ordering closed") : form.busy ? "Sending…" : <>Place order · {money(total)}</>}</button>}
     </aside>}
   </div>
     {basketOpen && <div className="basket-shade" onClick={() => setBasketOpen(false)} />}

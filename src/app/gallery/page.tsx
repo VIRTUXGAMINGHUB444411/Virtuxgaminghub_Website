@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { PageHeading } from "@virtux/shared/components/hub/ui";
 
 const images = [
-  ["pc", "Gaming PCs"], ["console", "Console gaming"], ["racing", "Racing simulators"],
+  ["pc", "Gaming PCs"], ["console", "Console gaming"],
   ["bites", "Café bites"], ["drinks", "Café drinks"], ["desserts", "Desserts"],
 ];
 export default function GalleryPage() {

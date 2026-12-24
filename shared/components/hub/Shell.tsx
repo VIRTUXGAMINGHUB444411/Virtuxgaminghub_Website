@@ -7,6 +7,10 @@ import { ArrowUpRight, CalendarDays, Clock3, Coffee, Gamepad2, Gift, Map, MapPin
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useHub } from "./client";
 import { indiaDate, indiaTime } from "@virtux/shared/lib/cafe/model";
+import dynamic from "next/dynamic";
+
+// Only the website draws the logo in 3D, so the other services never download three.js.
+const Logo3D = dynamic(() => import("../Logo3D").then(module => module.Logo3D), { ssr: false, loading: () => <img src="/icon-64.png" alt="" className="logo-3d" /> });
 
 const nav = [["/#map", "Map"], ["/arena", "Gaming"], ["/pricing", "Passes"], ["/cafe", "Café"], ["/rewards", "Rewards"]];
 const dock = [
@@ -24,7 +28,7 @@ export const clockLabel = (time: string) => {
 };
 export function Brand({ name, logo }: { name: string; logo: string }) {
   return <Link className="brand" href="/" aria-label={`${name} home`}>
-    <span className="brand-symbol"><img src={logo === "/logo.png" || !logo ? "/icon-64.png" : logo} alt="" /></span>
+    <span className="brand-symbol">{service === "www" ? <Logo3D /> : <img src={logo === "/logo.png" || !logo ? "/icon-64.png" : logo} alt="" />}</span>
     <span className="brand-type">{name === "VIRTUX Gaming" ? <>VIRTUX<small>GAMING</small></> : name}</span>
   </Link>;
 }
@@ -63,7 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <MainNav links={nav} current={pathname} />
         <div className="nav-actions">
           <Link className="nav-account nav-map" href="/#map" aria-label="Back to the map"><Map size={19} /></Link>
-          <Link className="nav-account" href={account} aria-label={accountLabel}><UserRound size={18} /><span>{accountLabel}</span>{comingSoon && <small className="soon">Soon</small>}</Link>
+          <Link className="nav-account" href={account} aria-label={accountLabel}><UserRound size={18} /><span>{accountLabel}</span></Link>
           <Link className="button primary" href="/book">Book a station</Link>
         </div>
       </div>
@@ -77,6 +81,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="button-row"><Link className="button light" href="/book"><CalendarDays size={17} /> Book a station</Link><a className="button ghost" href={settings.maps} target="_blank" rel="noreferrer"><MapPin size={17} /> Directions</a></div>
     </section></div>}
     <footer className="site-footer"><div className="site-width">
+      {service === "www" && <div className="footer-sticker" aria-hidden="true"><Logo3D kind="sticker" /></div>}
       <div className="footer-grid">
         <div><Brand name={settings.name} logo={settings.logo} /><p>Gaming, good food and time with your squad in Ranaghat.</p></div>
         <div><strong>Explore</strong><Link href="/arena">Gaming arena</Link><Link href="/book">Book a station</Link><Link href="/pricing">Rates & passes</Link><Link href="/cafe">{comingSoon ? "Café" : "Café menu"}</Link><Link href="/rewards">Rewards</Link><Link href="/gallery">Gallery</Link></div>
@@ -96,4 +101,18 @@ export function OpenStatus() {
   const date = indiaDate(data.now), time = indiaTime(data.now);
   const open = !!data.now && time >= data.settings.open && time < data.settings.close && !data.settings.holidays.split(",").map(value => value.trim()).includes(date);
   return <span className={`status-pill ${open ? "good" : "dim"}`}><i />{data.now ? (open ? "Open now" : "Currently closed") : "Check opening hours"}</span>;
+}
+
+/** Runs on every page of the website until staff switch the café on. */
+export function LaunchCountdown({ className = "" }: { className?: string }) {
+  const { data } = useHub();
+  const [now, setNow] = useState(0);
+  useEffect(() => { const tick = () => setNow(Date.now()); tick(); const clock = window.setInterval(tick, 1000); return () => clearInterval(clock); }, []);
+  if (service !== "www" || data.settings.launched || !now) return null;
+  const left = Math.max(0, Math.floor((opening - now) / 1000));
+  const parts = [[Math.floor(left / 86400), "d"], [Math.floor(left / 3600) % 24, "h"], [Math.floor(left / 60) % 60, "m"], [left % 60, "s"]] as const;
+  return <div className={`launch-bar glass ${className}`} role="timer" aria-label="Time left until VIRTUX Gaming opens">
+    <span>{left ? "Opening 1 January 2027 · 10 AM" : "Opening very soon"}</span>
+    {left > 0 && <b>{parts.map(([value, unit]) => `${String(value).padStart(2, "0")}${unit}`).join(" ")}</b>}
+  </div>;
 }

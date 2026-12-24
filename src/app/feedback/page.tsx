@@ -11,7 +11,8 @@ export default function FeedbackPage() {
   const form = useSubmit();
   const publicReviews = data.reviews.filter(review => review.public);
   const average = publicReviews.reduce((sum, review) => sum + review.rating, 0) / publicReviews.length;
-  if (comingSoon) return <ComingSoon image="/arena/red-hero.webp" title={<>Reviews, coming <i>S</i>oon.</>} detail="You can review your visit here once we open. Until then, send us your ideas on WhatsApp."
+  // The website is static files with no café service behind it, so reviews wait for the player app.
+  if (comingSoon || !data.settings.launched) return <ComingSoon image="/arena/red-hero.webp" title={<>Your <i>R</i>eviews.</>} detail="Played or ate with us? Tell us how it went on WhatsApp."
     message="Hi VIRTUX Gaming, I have an idea for you: " />;
   return <div className="site-width page"><PageHeading title={<>How was the <i>G</i>ame?</>} detail="Tell us about the games, equipment, food or service. You can leave your name off the review." />
     <div className="split even">

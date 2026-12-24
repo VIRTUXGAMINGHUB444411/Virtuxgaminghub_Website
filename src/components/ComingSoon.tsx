@@ -10,16 +10,14 @@ import { PageHeading } from "@virtux/shared/components/hub/ui";
 import { useCountdown } from "./useCountdown";
 
 function Countdown() {
-  const { left, parts } = useCountdown();
+  const { left } = useCountdown();
   return <section className="panel opening">
     <div className="opening-date"><h2>{left === 0 ? "The day is here." : "Opening 1 January 2027"}</h2><p>10:00 AM, VIRTUX Gaming, Ranaghat</p></div>
-    {left !== 0 && <div className="countdown" role="timer" aria-label="Time left until 1 January 2027, 10:00 AM">
-      {parts.map(({ name, value }) => <div key={name}><strong>{value}</strong><span>{name}</span></div>)}</div>}
     <p className="surprise"><Gift size={22} /><span><strong>A big surprise is waiting that day.</strong> Come by and find out what it is.</span></p>
   </section>;
 }
 
-export function ComingSoon({ image, title = <>Coming <i>S</i>oon.</>, detail, message }: { image: string; title?: ReactNode; detail: string; message: string }) {
+export function ComingSoon({ image, title = <>Almost <i>T</i>here.</>, detail, message }: { image: string; title?: ReactNode; detail: string; message: string }) {
   const { data: { now, settings } } = useHub();
   return <div className="site-width page">
     <PageHeading image={image} title={title} detail={detail}

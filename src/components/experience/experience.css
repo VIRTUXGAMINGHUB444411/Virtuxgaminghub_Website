@@ -32,7 +32,7 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 .vx[data-fallback=true][data-chapter="1"] .vx-world { background-image:linear-gradient(#0c000099,#18010199),url('/arena/red-console.webp'); }
 .vx[data-fallback=true][data-chapter="2"] .vx-world { background-image:linear-gradient(#0c000099,#18010199),url('/arena/red-drinks.webp'); }
 .vx[data-fallback=true] .vx-map { display:grid; gap:13px; justify-items:center; align-content:center; }
-.vx[data-fallback=true] .vx-map a { position:static; transform:none; }
+.vx[data-fallback=true] .vx-map :is(a,[data-map-pin]) { position:static; transform:none; }
 .vx[data-fallback=true] .vx-zoom { display:none; }
 .vx-overlay,.vx-captions,.vx-map { pointer-events:none; }
 .vx-overlay :is(a,button,nav),.vx-backdrop,.vx-map :is(a,button) { pointer-events:auto; }
@@ -44,7 +44,7 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 .vx-captions i { font-family:"Pinyon Script",cursive; font-size:1.6em; line-height:.6; font-style:normal; display:inline-block; vertical-align:-.08em; margin-right:.083em; font-weight:400; }
 .vx-captions .vx-title { display:flex; flex-direction:column; align-items:flex-end; font-size:min(21vw,27vh); line-height:.64; letter-spacing:-.046em; margin:-5.2vh 3vw 0 0; text-shadow:none; }
 .vx-captions:has(.vx-opening) .vx-title { margin-top:-17vh; }
-.vx-captions .vx-opening { bottom:calc(var(--bottom) + 168px); left:50%; translate:-50% 0; font:500 12px/1.3 var(--code); letter-spacing:0; word-spacing:0; text-align:center; text-shadow:none; }
+.vx-captions .vx-opening { bottom:calc(var(--bottom) + 96px); left:50%; translate:-50% 0; font:500 12px/1.3 var(--code); letter-spacing:0; word-spacing:0; text-align:center; text-shadow:none; }
 .vx-opening p { color:#ffb9ab; font:inherit; }
 .vx-opening > div { display:flex; justify-content:center; gap:clamp(18px,2.4vw,34px); margin-top:12px; }
 .vx-opening span { min-width:54px; color:#d3bdb7; }
@@ -77,7 +77,13 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 .vx-menu span { display:block; width:16px; height:8px; border-block:2px solid; }
 .vx-book { background:#130f11; box-shadow:0 0 0 1px #fff2,0 2px 6px #1302022b; font-weight:600; letter-spacing:-.026em; }
 .vx .vx-emblem { overflow:hidden; background:radial-gradient(ellipse at 60% 0%,#ff9482,#ef1912 43%,#4a0000 94%); }
-.vx-emblem img { width:40px; mix-blend-mode:screen; }
+.vx .vx-emblem { overflow:visible; background:radial-gradient(circle at 50% 40%,#3a0a0a,#120809 70%); box-shadow:0 0 0 1px #ff3b2e44,0 0 18px #ff1d1240; }
+.vx-emblem .logo-3d { width:42px; height:42px; }
+.vx-captions .vx-hero-logo { width:min(24vh,34vw); aspect-ratio:1; translate:0 -24vh; filter:drop-shadow(0 0 36px #ff1f1455) drop-shadow(0 14px 30px #000a); }
+/* The shield sits above the name, so the title moves down to make room for it. */
+.vx .vx-captions:has(.vx-hero-logo) .vx-title { margin:12vh 0 0 0; font-size:min(17vw,20vh); }
+.vx-captions .vx-hero-logo .logo-3d { width:100%; height:100%; }
+.vx-captions .vx-title { z-index:1; }
 .vx-dock-row > *:hover,.vx-info a:hover { filter:brightness(1.34); }
 .vx .vx-book:hover { background:#a80806; }
 .vx-backdrop { background:#03000059; }
@@ -90,8 +96,8 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 .vx[data-scroll=true] .vx-scroll { opacity:1; }
 .vx-scroll svg { animation:vx-arrow 1.6s infinite ease-in-out; }
 @keyframes vx-arrow { 50% { transform:translateY(4px); } }
-.vx-map a { display:flex; align-items:center; gap:3px; position:absolute; transform:translate(-50%,-115%); font-size:13px; font-weight:600; background:#fff0eb; color:#190908; border-radius:22px; padding:7px 11px; white-space:nowrap; box-shadow:0 3px 10px #28030288; }
-.vx-map a:first-child,.vx-map a:hover { background:#e71b0e; color:white; }
+.vx-map :is(a,[data-map-pin]) { display:flex; align-items:center; gap:3px; position:absolute; transform:translate(-50%,-115%); font-size:13px; font-weight:600; background:#fff0eb; color:#190908; border-radius:22px; padding:7px 11px; white-space:nowrap; box-shadow:0 3px 10px #28030288; }
+.vx-map [data-map-pin]:first-child,.vx-map a:hover { background:#e71b0e; color:white; }
 .vx-zoom { position:absolute; right:var(--edge); bottom:145px; display:grid; gap:5px; }
 .vx-zoom button { display:grid; place-items:center; width:36px; height:36px; background:#151011d4; border-radius:50%; }
 @media(max-width:767px){
@@ -100,9 +106,11 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
   .vx-score { font-size:12px; padding-inline:10px; gap:3px; }
   .vx-draw button { font-size:16px; }
   .vx-captions .vx-title { font-size:22vw; }
+  .vx-captions .vx-hero-logo { width:36vw; translate:0 -19vh; }
+  .vx .vx-captions:has(.vx-hero-logo) .vx-title { font-size:21vw; margin-top:9vh; }
   .vx-se { bottom:max(23%,146px); }
   .vx-nw { top:20%; }
-  .vx-map a { font-size:11px; padding:6px 8px; }
+  .vx-map :is(a,[data-map-pin]) { font-size:11px; padding:6px 8px; }
   .vx-ruler { width:34%; }
 }
 @media(max-height:540px){
@@ -188,3 +196,6 @@ html:has(.experience-home), body:has(.experience-home) { overflow: hidden; overs
 .vx-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vx .vx-world { transition: opacity .45s; }
 .vx[data-entering=false]:not([data-drawn]):not([data-fallback=true]) .vx-world { opacity: 0; }
+
+.vx .vx-launch { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; z-index: 6; }
+.vx .vx-book.locked { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; }

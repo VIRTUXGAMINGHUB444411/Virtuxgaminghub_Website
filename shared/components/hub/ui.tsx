@@ -5,6 +5,8 @@ import { ArrowRight, ArrowUpRight, Check, ChevronDown, CircleAlert, Coffee, Game
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import { categories, duration, money, type Category, type Station } from "@virtux/shared/lib/cafe/model";
 
+/** The setups the café offers, in the order they are shown. */
+export const offered: Category[] = ["ps5", "pc"];
 export const categoryIcons = { pc: Monitor, pro: Monitor, ps5: Gamepad2, sim: Gauge, vr: Headset, group: Users, cinema: Film };
 export const categoryImages: Record<Category, string> = {
   pc: "/arena/red-pc.webp", pro: "/arena/red-pc.webp", ps5: "/arena/red-console.webp", sim: "/arena/red-racing.webp",

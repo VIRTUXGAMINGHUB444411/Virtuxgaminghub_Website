@@ -5,6 +5,7 @@ import { between, smooth, type Timeline } from "./timeline";
 import { makeTickets } from "./tickets";
 import { createCity } from "./city";
 import { loadController } from "./controller";
+import { buildShield } from "@virtux/shared/lib/shield3d";
 
 function labelTexture(label: string, fg: string) {
   const canvas = document.createElement("canvas");
@@ -90,7 +91,18 @@ export function createStory(scene: T.Scene, container: HTMLElement, renderer: T.
   discGeo.rotateX(Math.PI/2);
   const chip = new T.MeshStandardMaterial({ color:0xfde7da,roughness:.27,metalness:.24 });
   const stamp = new T.PlaneGeometry(.112,.112);
+  // Wherever a "V" would float by, the VIRTUX shield turns instead.
+  const spinners: T.Object3D[] = [];
+  const shieldModel = buildShield(.45);
+  const emblem = (size: number) => {
+    const holder = new T.Group(), spin = shieldModel.clone();
+    spin.scale.setScalar(size);
+    spinners.push(spin);
+    holder.add(spin);
+    return holder;
+  };
   for (const [i,symbol] of buttons.entries()) {
+    if (symbol === "V") { discs.add(emblem(.078)); continue; }
     const disc = new T.Mesh(discGeo,chip);
     const texture = labelTexture(symbol,i%2 ? "#d51109" : "#210c13");
     textures.push(texture);
@@ -110,6 +122,7 @@ export function createStory(scene: T.Scene, container: HTMLElement, renderer: T.
   const body = new T.MeshStandardMaterial({color:0x170e10,roughness:.28});
   const ruby = new T.MeshStandardMaterial({color:0xfb190c,roughness:.32});
   for (const [i,symbol] of Array.from("WASD1234ZXCV").entries()) {
+    if (symbol === "V") { extras.add(emblem(.07)); continue; }
     const node = new T.Mesh(keycap,i%4 === 0 ? ruby : body);
     const texture = labelTexture(symbol,"#fff6ea");
     textures.push(texture);
@@ -169,6 +182,7 @@ export function createStory(scene: T.Scene, container: HTMLElement, renderer: T.
     orbit(discs,between(p,4,14,4),p);
     orbit(extras,between(p,26,35,4),p,1);
     orbit(beans,between(p,45,57,4),p);
+    spinners.forEach((spin,i)=>{ spin.rotation.set(Math.sin(t*.8+i)*.12, t*1.6+i, 0); });
     // The controller waits for the first hand to leave, then makes room for the second.
     const padShow = smooth(23.4,27,p) * (1-smooth(36,39,p));
     pad.visible = padShow>.001;

@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { initialData } from "@virtux/shared/lib/cafe/seed";
-import { clerkAuth, service } from "@virtux/shared/lib/services";
+import { clerkAuth, origins, service } from "@virtux/shared/lib/services";
+import { deskState, type Desk, type PublicStatus } from "@virtux/shared/lib/cafe/hours";
 import type { Snapshot } from "@virtux/shared/lib/cafe/model";
 
 const seed = initialData();
@@ -39,7 +40,7 @@ type Hub = {
   data: Snapshot; ready: boolean; online: boolean; refresh: () => Promise<void>;
   run: <T = unknown>(action: string, values?: Record<string, unknown>) => Promise<T>;
 };
-const HubContext = createContext<Hub | null>(null);
+export const HubContext = createContext<Hub | null>(null);
 export function HubProvider({ children, keeper }: { children: ReactNode; keeper?: Keeper }) {
   const [data, setData] = useState(initial);
   const [ready, setReady] = useState(false);
@@ -72,9 +73,21 @@ export function HubProvider({ children, keeper }: { children: ReactNode; keeper?
     // `ready` stays false there, so pages never show a live count they cannot know.
     if (service === "www") {
       const tick = () => setData(previous => ({ ...previous, now: Date.now() }));
+      // Whether booking and ordering are open is the one live thing it asks the app for, once a minute.
+      const status = async () => {
+        if (document.visibilityState !== "visible") return;
+        try {
+          const result = await fetch(`${origins.app}/api/cafe?status`, { signal: AbortSignal.timeout(8000) });
+          if (!result.ok) return;
+          const { settings } = await result.json() as PublicStatus;
+          setData(previous => ({ ...previous, now: Date.now(), settings: { ...previous.settings, ...settings } }));
+        } catch { /* The site stays in its safe state: coming soon. */ }
+      };
       tick();
-      const clock = window.setInterval(tick, 60000);
-      return () => clearInterval(clock);
+      void status();
+      const clock = window.setInterval(tick, 15000), poll = window.setInterval(status, 60000);
+      window.addEventListener("focus", status);
+      return () => { clearInterval(clock); clearInterval(poll); window.removeEventListener("focus", status); };
     }
     // Every two seconds an open screen asks only whether anything changed. The café itself is downloaded
     // again when it did, and once a minute for things that change with the clock.
@@ -181,4 +194,12 @@ export function useSubmit() {
     }
   }
   return { busy, message, error, submit, setError, setMessage };
+}
+
+/** Whether players can book gaming or order food right now, ticking with the clock. */
+export function useDesk(desk: Desk) {
+  const { data } = useHub();
+  const [now, setNow] = useState(0);
+  useEffect(() => { const tick = () => setNow(Date.now()); tick(); const clock = window.setInterval(tick, 15000); return () => clearInterval(clock); }, []);
+  return deskState(data.settings, desk, now || data.now || Date.now());
 }

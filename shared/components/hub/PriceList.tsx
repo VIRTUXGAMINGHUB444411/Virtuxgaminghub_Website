@@ -10,7 +10,7 @@ import {
 import { categories, duration, money, rateFor, type Category } from "@virtux/shared/lib/cafe/model";
 import { comingSoon } from "@virtux/shared/lib/services";
 import { useHub } from "./client";
-import { bookLink, categoryIcons, sessionPrices } from "./ui";
+import { bookLink, categoryIcons, offered, sessionPrices } from "./ui";
 
 type Tier = "ps5" | "ps5Duo" | "pc";
 const tiers: Partial<Record<Category, { key: Tier; label: string; packs: SubscriptionPack[] }[]>> = {
@@ -28,7 +28,7 @@ export function PriceList({ type, onType }: { type: Category; onType: (type: Cat
   const [tierKey, setTierKey] = useState<Tier>("ps5");
   const [period, setPeriod] = useState<"weekly" | "monthly">("weekly");
   useEffect(() => { setPick(null); }, [type]);
-  const open = (["ps5", "pc", "pro", "sim", "group", "cinema", "vr"] as Category[]).filter(key => data.stations.some(station => station.active && station.category === key));
+  const open = offered.filter(key => data.stations.some(station => station.active && station.category === key));
   const stations = data.stations.filter(station => station.active && station.category === type);
   if (!stations.length) return null;
   const hourly = sessionPrices(stations[0], Math.min(...stations.map(station => rateFor(station, data.now, data.settings))));

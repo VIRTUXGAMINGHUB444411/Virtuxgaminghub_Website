@@ -1,4 +1,5 @@
 import type { CafeItem } from "@virtux/shared/data/cafeData";
+import type { DeskHours } from "./hours";
 
 export const categories = {
   pc: "Gaming PC", pro: "High-end PC", ps5: "PlayStation 5", sim: "Sim Racing",
@@ -107,6 +108,8 @@ export interface Settings {
   stampThreshold: number; stampPurchase: number; rewardSize: number; reward: string; rewardDays: number; loyalty: boolean;
   stampGaming: boolean; stampFood: boolean; stampPass: boolean; stampDiscounted: boolean;
   campaign: string; birthdayReward: string; notifications: boolean; peakStart: number; peakEnd: number; happy: number; links?: QrLink[];
+  /** The one switch that opens online booking, ordering, rewards and passes. Off until the café opens. */
+  launched?: boolean; gaming?: DeskHours; cafe?: DeskHours;
 }
 /** A signed-in browser. The id is a token digest, or the Clerk session id. */
 export interface Login { id: string; person: string; expires: number; touched: number }
@@ -133,8 +136,8 @@ export interface Snapshot {
 }
 
 export const permissions: Record<StaffRole, string[]> = {
-  Owner: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "settings", "backup", "audit"],
-  Manager: ["dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "audit"],
+  Owner: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "settings", "backup", "audit"],
+  Manager: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "audit"],
   Cashier: ["dashboard", "billing", "orders", "reports"],
   "Gaming Operator": ["dashboard", "stations", "sessions", "qr"],
   "Kitchen Staff": ["dashboard", "orders"],

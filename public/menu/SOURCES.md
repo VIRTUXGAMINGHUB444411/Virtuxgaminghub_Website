@@ -39,3 +39,8 @@ Stock photos found through Openverse under CC0 or the Public Domain Mark (no att
 | cb2.webp | Kids Popcorn Shrimp, Kids Golden-Fried Fish, Kids Grilled Chicken $1 a | Red Lobster Lover Joe twitter:RLLoverJoe | PDM | https://www.flickr.com/photos/164188154@N05/55580554756 |
 | cb3.webp | A wooden table holds two plates with sesame seed burgers—one with chic | Aditya Pratap Singh | CC0 | https://wordpress.org/photos/photo/9166879e7c/ |
 | cb4.webp | Gourmet burger with crispy French fries, fresh garden salad, and ketch | subirshakya | CC0 | https://wordpress.org/photos/photo/9176a5333f/ |
+| d6.webp | Tiramisu (avec pizza à emporter) - mars 2018 | Benoît Prieur | CC0 | https://commons.wikimedia.org/w/index.php?curid=67610064 |
+| d7.webp | Cheesecake | Kim Siever | PDM | https://www.flickr.com/photos/57873306@N00/2563416426 |
+| d8.webp | Dark chocolate mousse served in white ceramic dish | pjagdishwala | CC0 | https://wordpress.org/photos/photo/71963eefca/ |
+| s10.webp | Free close garlic bread image | Unknown | CC0 | https://www.rawpixel.com/image/5907648/photo-image-public-domain-food-free |
+| s11.webp | Margherita Pizza | Unknown | CC0 | https://www.rawpixel.com/image/5916950/margherita-pizza |

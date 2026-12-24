@@ -10,25 +10,26 @@ import { chapters } from "./timeline";
 import { initialScreen, runExperience } from "./controls";
 import { HeadsetIntro } from "./HeadsetIntro";
 import { hasPlace, keepPlace, recallPlace, type Place } from "./place";
+import dynamic from "next/dynamic";
 import "./experience.css";
+
+const Logo3D = dynamic(() => import("@virtux/shared/components/Logo3D").then(m => m.Logo3D), { ssr: false });
 
 const destinations = [
   ["/book","Book a station"], ["/arena","Gaming"], ["/cafe","Café"], ["/rewards","Rewards"], ["/pricing","Passes"]
 ];
 
 function Opening() {
-  const {left,parts}=useCountdown();
+  const {left}=useCountdown();
   if (left===0) return null;
   return <div data-beat="-4 1.25 2.25" className="vx-opening">
     <p>Opening 1 January 2027, 10 AM</p>
-    <div role="timer" aria-label="Time left until 1 January 2027, 10:00 AM">
-      {parts.map(({name,value})=><span key={name}><strong>{value}</strong>{name}</span>)}
-    </div>
   </div>;
 }
 
 function Captions() {
   return <div className="vx-captions">
+    <div data-beat="-4 1.25 2.25" className="vx-hero-logo" aria-hidden="true"><Logo3D motion="show" /></div>
     <h1 data-beat="-4 1.25 2.25" className="vx-title" aria-label="VIRTUX Gaming">
       <span>Virtux</span><span><i>G</i>aming</span>
     </h1>
@@ -39,7 +40,7 @@ function Captions() {
     <h2 data-beat="24 28.9 2" className="vx-nw"><i>P</i>ick your</h2>
     <h2 data-beat="26 30 2" className="vx-se">side.</h2>
     <h2 data-beat="33 37 2" className="vx-nw"><i>P</i>C or PS5<span>?</span></h2>
-    <h2 data-beat="34 38 2" className="vx-se">Or race.</h2>
+    <h2 data-beat="34 38 2" className="vx-se">Your call.</h2>
     <h2 data-beat="44 48 2" className="vx-nw"><i>H</i>alf-time</h2>
     <h2 data-beat="46 49 2" className="vx-se">coffee.</h2>
     <h2 data-beat="52 57 2" className="vx-nw">From the <i>C</i>afé</h2>
@@ -96,7 +97,7 @@ export default function Experience() {
   const actions=[
     [ready&&online?`${free} stations available.`:"VIRTUX Gaming, Ranaghat.","Explore","/arena"],
     ["Gaming passes & hourly rates.","View rates","/pricing"],
-    ["Hungry between rounds?",comingSoon?"Café, coming soon":"Café menu","/cafe"],
+    ["Hungry between rounds?","Café menu","/cafe"],
     [data.settings.loyalty?`Collect ${data.settings.rewardSize} stamps for a gift.`:"Visit the café.","Rewards","/rewards"],
     ["VIRTUX Gaming, Ranaghat.","Directions",data.settings.maps]
   ][chapter];
@@ -139,12 +140,12 @@ export default function Experience() {
             <button onClick={()=>{api.current?.restart();setMenu(false);}}>Replay from start</button>
             <button onClick={()=>{api.current?.jump(100);setMenu(false);}}>Explore the map</button>
             <Link href="/arena">Gaming arena</Link><Link href="/pricing">Pricing & passes</Link>
-            <Link href="/cafe">{comingSoon?"Café (soon)":"Café menu"}</Link>{!comingSoon&&<Link href="/dine">Table ordering</Link>}
-            <Link href="/rewards">Rewards</Link><Link href="/dashboard">{comingSoon?"Login (soon)":"My account"}</Link>
+            <Link href="/cafe">Café menu</Link>{!comingSoon&&<Link href="/dine">Table ordering</Link>}
+            <Link href="/rewards">Rewards</Link><Link href="/dashboard">{comingSoon?"Login":"My account"}</Link>
             <Link href="/contact">Contact</Link>
           </nav>
           <div className="vx-dock-row">
-            <button type="button" className="vx-emblem" aria-label="VIRTUX Gaming home" onClick={()=>{api.current?.jump(0);setMenu(false);}}><img alt="" src="/icon-64.png"/></button>
+            <button type="button" className="vx-emblem" aria-label="VIRTUX Gaming home" onClick={()=>{api.current?.jump(0);setMenu(false);}}><Logo3D /></button>
             <Link href="/book" className="vx-book">Book a station</Link>
             <button type="button" className="vx-menu" aria-label="Menu" aria-controls="vx-nav" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={20}/>:<span/>}</button>
           </div>

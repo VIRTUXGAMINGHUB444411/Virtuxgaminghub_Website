@@ -2,7 +2,7 @@
 import Link from "@virtux/shared/components/Link";
 import { ArrowRight, CalendarDays, MessageCircle } from "lucide-react";
 import { useHub } from "@virtux/shared/components/hub/client";
-import { Empty, PageHeading, SectionHeading, bookLink, categoryIcons, sessionPrices } from "@virtux/shared/components/hub/ui";
+import { Empty, PageHeading, SectionHeading, bookLink, categoryIcons, offered, sessionPrices } from "@virtux/shared/components/hub/ui";
 import { categories, duration, money, rateFor, type Category } from "@virtux/shared/lib/cafe/model";
 
 export default function PricingPage() {
@@ -10,7 +10,7 @@ export default function PricingPage() {
   const { settings } = data;
   const plans = data.plans.filter(plan => plan.active);
   // Stations of one category that cost the same share a row.
-  const rows = (["ps5", "pc", "pro", "sim", "group", "cinema", "vr"] as Category[]).flatMap(type => {
+  const rows = offered.flatMap(type => {
     const groups = new Map<string, typeof data.stations>();
     for (const station of data.stations.filter(entry => entry.active && entry.category === type)) {
       const key = JSON.stringify([station.rate, station.weekend, station.peak, station.promo, station.packages, station.minimum, station.maximum]);

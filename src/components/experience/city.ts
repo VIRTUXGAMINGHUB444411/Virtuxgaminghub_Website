@@ -1,5 +1,6 @@
 import * as T from "three";
 import { smooth, type Timeline } from "./timeline";
+import { createLandmarks } from "./landmarks";
 
 // All windows, towers and street markings share one instanced draw call.
 export function createCity(container: HTMLElement) {
@@ -38,54 +39,23 @@ export function createCity(container: HTMLElement) {
       }
     }
   }
-  const rings = new T.Group();
-  const neon = new T.MeshBasicMaterial({color:red});
-  const slate = new T.MeshStandardMaterial({color:dark,metalness:.58,roughness:.33});
-  const ivory = new T.MeshStandardMaterial({color:0xf0d8c8,metalness:.36,roughness:.45});
-  const cylinder = (x:number,z:number,y:number,r:number,h:number,mat:T.Material) => {
-    const obj=new T.Mesh(new T.CylinderGeometry(r,r,h,48),mat);
-    obj.position.set(x,y,z); rings.add(obj);
-  };
-  for (let j=0;j<6;j++) {
-    cylinder(0,0,j*.15,1.64-j*.073,.146,j%2?slate:ivory);
-    cylinder(0,0,j*.15+.075,1.65-j*.073,.026,neon);
-  }
-  cylinder(0,0,.86,1.2,.16,slate);
-  for(const dir of [1,-1]){
-    const v = new T.Mesh(new T.BoxGeometry(.24,.28,1.3),neon);
-    v.rotation.y=.47*dir; v.position.set(-dir*.29,1.05,0);
-    rings.add(v);
-  }
-  for(const radius of [1.88,2.1,2.22,2.83]){
-    const ring = new T.Mesh(new T.TorusGeometry(radius,.023,5,96),neon);
-    ring.rotation.x=Math.PI/2;
-    rings.add(ring);
-  }
-  root.add(rings);
-  const locations = [[0,1.33,0],[-2.48,1.15,.82],[1.65,1.29,-2.13],[2.32,.84,1.8],[-1.7,1.04,-2.33]];
-  const pins = [...container.querySelectorAll<HTMLElement>("[data-map-pin]")];
-  locations.slice(1).forEach(([x,h,z],i)=>{
-    const w = 1.13, d = .83;
-    if (i===1 || i===2) {
-      cylinder(x,z,h*.45,.57,h*.87,slate);
-      for(let j=0;j<5;j++) cylinder(x,z,h*(.19+j*.17),.59,.06,j===4?neon:ivory);
-    } else {
-      block(x,h*.42,z,w,h*.87,d,dark);
-      for(let j=0;j<5;j++) block(x,h*(.19+j*.17),z,w+.04,.048,d+.04,j===4?red:stone);
-    }
-  });
+  const locations = [[0,1.55,-.2],[-2.48,1.12,.82],[1.65,1.05,-2.13],[2.32,.92,1.8],[-1.7,1.05,-2.33]];
+  const landmarks = createLandmarks(locations);
+  root.add(landmarks.root);
   blocks.count=index;
   const point = new T.Vector3();
   function update(s:Timeline,t:number) {
     const show = smooth(88,100,s.progress);
     root.visible=show>0;
     if(!root.visible)return;
+    landmarks.update(t);
     root.rotation.set(.69+show*.18,.48+(1-show)*1.59+.012*Math.sin(t*.62),0);
     const scale = Math.min(1,s.width/s.height*1.04)*(.03+.092*show) * s.map.zoom;
     root.scale.setScalar(scale*show);
     root.position.set(s.map.x,s.map.y-.05-(1-show)*.44,-.36);
     root.updateMatrixWorld();
-    pins.forEach((pin,i)=>{
+    // Read each frame: a pin can be swapped for its locked version after the map is built.
+    container.querySelectorAll<HTMLElement>("[data-map-pin]").forEach((pin,i)=>{
       point.fromArray(locations[i]).applyMatrix4(root.matrixWorld);
       pin.style.left = (s.width*.5+point.x*s.height)+"px";
       pin.style.top = (s.height*(.5-point.y))+"px";
