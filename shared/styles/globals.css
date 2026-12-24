@@ -640,3 +640,15 @@ a.locked, span.locked:not(.button) { opacity: .7; }
 .maintenance { position: fixed; z-index: 1000; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; background: #000; color: #fff; text-align: center; }
 .maintenance img { width: 56px; height: 56px; } .maintenance span { padding: 6px 16px; border: 1px solid #f73832; border-radius: 99px; color: #ff6b62; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .maintenance h1 { margin: 0; font: 600 clamp(24px, 5vw, 40px)/1.2 Inter, Arial, sans-serif; } .maintenance p { margin: 0; color: #b9aeac; font-size: 17px; }
+
+/* The popup over the website, and its preview on the staff desk. */
+.popup { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: 26px; background: transparent; color: #fff; }
+.popup::backdrop { background: #050203c7; backdrop-filter: blur(6px); }
+.popup[open] { animation: popup-in .28s ease-out; }
+@keyframes popup-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.popup-card { position: relative; display: grid; gap: 14px; padding: 30px 26px 26px; border-radius: 26px; background: radial-gradient(120% 90% at 50% 0, #5c1211, #1a0908 70%); box-shadow: inset 0 0 0 1px #ffffff24; color: #fff; text-align: center; }
+.popup-card h2 { margin: 0; padding-inline: 18px; font: 600 26px/1.2 Inter, Arial, sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; } .popup-card p { margin: 0; color: #f0d9d3; font-size: 16px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.popup-coupon { display: grid; justify-items: center; gap: 4px; margin: 24px 6px 4px; padding: 16px; border: 2px dashed #ff8d80; border-radius: 16px; background: #f738321f; } .popup-coupon svg { color: #ff8d80; } .popup-coupon b { font-size: 24px; line-height: 1.2; } .popup-coupon small { color: #f0d9d3; font-size: 13px; }
+.popup-buttons { display: grid; gap: 10px; margin-top: 6px; } .popup-buttons .button { width: 100%; min-height: 48px; color: #fff; } .popup-buttons .button.ghost { background: #ffffff14; }
+.popup-close { position: absolute; z-index: 1; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 99px; background: transparent; color: #f0d9d3; cursor: pointer; } .popup-close:hover { background: #ffffff1f; }
+@media (prefers-reduced-motion: reduce) { .popup[open] { animation: none; } }

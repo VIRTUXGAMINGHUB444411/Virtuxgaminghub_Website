@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import type { Desk } from "@virtux/shared/lib/cafe/hours";
 import { useDesk, useHub } from "./client";
 import { OfferStrip } from "./OfferStrip";
+import { WebsitePopup } from "./WebsitePopup";
 import { indiaDate, indiaTime } from "@virtux/shared/lib/cafe/model";
 import dynamic from "next/dynamic";
 
@@ -58,11 +59,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const { data, online } = useHub();
   const { settings, user } = data;
   const beforeOpening = service === "www" && data.now > 0 && data.now < opening;
-  if (pathname === "/") return <>{service === "www" && <div className="offer-top"><OfferStrip /></div>}<main id="main" className="experience-home">{children}</main></>;
+  if (pathname === "/") return <>{service === "www" && <><WebsitePopup /><div className="offer-top"><OfferStrip /></div></>}<main id="main" className="experience-home">{children}</main></>;
   // The public website does not read the session, so its button opens the app, which asks for a sign-in if needed.
   const account = service === "www" || user?.role === "Customer" ? "/dashboard" : user ? "/admin" : "/login";
   const accountLabel = comingSoon ? "Login" : service === "www" ? "My account" : !user ? "Sign in" : user.role === "Customer" ? "Account" : "Staff desk";
   return <>
+    {service === "www" && <WebsitePopup />}
     <header className="site-header">
       {service === "www" && <OfferStrip />}
       <div className="nav-bar glass">

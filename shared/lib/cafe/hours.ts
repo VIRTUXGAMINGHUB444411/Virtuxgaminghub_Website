@@ -1,4 +1,4 @@
-import { indiaDate, indiaTime, type OfferView, type Settings } from "./model";
+import { indiaDate, indiaTime, type OfferView, type PopupView, type Settings } from "./model";
 
 /** The two things players can do online: book gaming, and order food. */
 export type Desk = "gaming" | "cafe";
@@ -55,8 +55,8 @@ export function deskState(settings: Settings, desk: Desk, now: number): DeskStat
 }
 
 /** The short public answer the website asks for. It carries no personal data. */
-export function publicStatus(settings: Settings, now: number, offers: OfferView[] = []) {
+export function publicStatus(settings: Settings, now: number, offers: OfferView[] = [], popup: PopupView | null = null) {
   const { launched = false, maintenance = false, holidays, open, close } = settings;
-  return { now, offers, settings: { launched, maintenance, holidays, open, close, gaming: deskHours(settings, "gaming"), cafe: deskHours(settings, "cafe") } };
+  return { now, offers, popup, settings: { launched, maintenance, holidays, open, close, gaming: deskHours(settings, "gaming"), cafe: deskHours(settings, "cafe") } };
 }
 export type PublicStatus = ReturnType<typeof publicStatus>;

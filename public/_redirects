@@ -1,7 +1,8 @@
-/login /coming-soon 302
-/book /coming-soon 302
-/dashboard /coming-soon 302
-/dine /coming-soon 302
-/admin /coming-soon 302
-/station/* /coming-soon 302
-/receipt/* /coming-soon 302
+/login https://auth.virtuxgaminghub.com/sign-in 302
+/admin https://admin.virtuxgaminghub.com/ 302
+/souvikchowdhury https://auth.virtuxgaminghub.com/souvikchowdhury 302
+/book https://app.virtuxgaminghub.com/book 302
+/dashboard https://app.virtuxgaminghub.com/dashboard 302
+/dine https://app.virtuxgaminghub.com/dine 302
+/station/* https://app.virtuxgaminghub.com/station/:splat 302
+/receipt/* https://app.virtuxgaminghub.com/receipt/:splat 302

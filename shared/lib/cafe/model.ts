@@ -70,7 +70,7 @@ export interface Invoice {
   id: string; person: string; name: string; label: string; source: string; created: number; lines: InvoiceLine[];
   subtotal: number; discount: number; tax: number; service: number; total: number; stampSpend: number;
   stampThreshold: number; stampPurchase: number; stampDiscounted: boolean;
-  cafe: string; address: string; phone: string; taxId: string;
+  cafe: string; address: string; phone: string; taxId: string; /** The name of the coupon that is part of the discount. */ coupon?: string;
 }
 export interface Transaction {
   id: string; invoice: string; person: string; created: number; amount: number;
@@ -94,6 +94,8 @@ export interface Campaign {
   people: number; phones: number; delivered: number; until?: number;
   /** Set when players can register for it. Without this it is only a message. */
   offer?: Offer;
+  /** Set when it is a discount that players keep in their account. */
+  coupon?: Coupon;
 }
 export const offerStates = ["Registered", "Confirmed", "Completed", "Declined"] as const;
 export interface OfferEntry { person: string; at: number; status: typeof offerStates[number]; updated: number; actor?: string }
@@ -110,6 +112,21 @@ export interface OfferView {
   id: string; title: string; text: string; photo: string; start: number; end: number; limit: number; left: number; state: OfferState;
   mine?: Pick<OfferEntry, "status" | "at" | "updated">;
 }
+export interface CouponHolder { person: string; at: number; used?: number; /** The bill it was used on, and what it took off. */ invoice?: string; saved?: number }
+export interface Coupon {
+  kind: "percent" | "amount"; value: number; /** The most a percentage may take off. 0 means no limit. */ cap: number; /** The smallest bill it works on. */ minimum: number;
+  end: number; limit: number; stopped?: number; holders: CouponHolder[];
+}
+export type CouponState = "Active" | "Full" | "Ended";
+export const couponState = (coupon: Coupon, now: number): CouponState => coupon.stopped || coupon.end <= now ? "Ended" : coupon.holders.length >= coupon.limit ? "Full" : "Active";
+export const couponWorth = (coupon: Pick<Coupon, "kind" | "value" | "cap">) => coupon.kind === "amount" ? `${money(coupon.value)} off` : `${coupon.value}% off${coupon.cap ? `, up to ${money(coupon.cap)}` : ""}`;
+export const couponDiscount = (coupon: Pick<Coupon, "kind" | "value" | "cap">, bill: number) =>
+  Math.round(Math.min(bill, coupon.kind === "amount" ? coupon.value : Math.min(bill * coupon.value / 100, coupon.cap || Infinity)) * 100) / 100;
+/** A coupon as its owner sees it. */
+export interface CouponView { id: string; title: string; text: string; worth: string; minimum: number; end: number; at: number; used?: number; ready: boolean }
+/** The message that opens over the website. `updated` changes when staff rewrite it or switch it on again. */
+export interface Popup { on: boolean; title: string; text: string; button: string; /** The coupon it gives away, or empty. */ coupon: string; updated: number }
+export interface PopupView { id: string; title: string; text: string; button: string; coupon?: { id: string; worth: string; minimum: number; end: number } }
 /** A browser that agreed to notifications. `offers` is the player's own choice about campaigns. */
 export interface Device { id: string; person: string; endpoint: string; p256dh: string; auth: string; offers: boolean; created: number }
 /** Where a campaign may lead. Only pages of our own. */
@@ -131,7 +148,7 @@ export interface Settings {
   stampGaming: boolean; stampFood: boolean; stampPass: boolean; stampDiscounted: boolean;
   campaign: string; birthdayReward: string; notifications: boolean; peakStart: number; peakEnd: number; happy: number; links?: QrLink[];
   /** The one switch that opens online booking, ordering, rewards and passes. Off until the café opens. */
-  launched?: boolean; /** Everything public shows only a maintenance notice. */ maintenance?: boolean; gaming?: DeskHours; cafe?: DeskHours;
+  launched?: boolean; /** Everything public shows only a maintenance notice. */ maintenance?: boolean; gaming?: DeskHours; cafe?: DeskHours; popup?: Popup;
 }
 /** A signed-in browser. The id is a token digest, or the Clerk session id. */
 export interface Login { id: string; person: string; expires: number; touched: number }
@@ -153,7 +170,7 @@ export interface Snapshot {
   stations: (Station & { status: string })[]; products: Product[]; plans: Plan[];
   bookings: Booking[]; sessions: Session[]; dining: Omit<Dining, "code">[]; orders: Order[];
   memberships: Membership[]; invoices: Invoice[]; transactions: Transaction[]; ledger: Ledger[];
-  notices: Notice[]; reviews: Feedback[]; offers: OfferView[];
+  notices: Notice[]; reviews: Feedback[]; offers: OfferView[]; coupons: CouponView[]; /** Only the public website gets this. */ popup?: PopupView | null;
   admin?: { founder: string; campaigns: Campaign[]; reach: { person: string; offers: boolean }[]; passes: Omit<StartPass, "code">[]; people: Profile[]; audit: Audit[]; expenses: Expense[] };
 }
 

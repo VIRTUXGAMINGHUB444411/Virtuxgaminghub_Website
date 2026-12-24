@@ -12,7 +12,7 @@ const initial: Snapshot = {
   now: 0, settings: seed.settings, user: null, permissions: [],
   stations: seed.stations.map(station => ({ ...station, status: station.active ? "Available" : "Offline" })),
   products: seed.products, plans: seed.plans, bookings: [], sessions: [], dining: [], orders: [],
-  memberships: [], invoices: [], transactions: [], ledger: [], notices: [], reviews: [], offers: [],
+  memberships: [], invoices: [], transactions: [], ledger: [], notices: [], reviews: [], offers: [], coupons: [],
 };
 /** The café answered and said no. Any other error means the request may never have arrived. */
 export class ApiError extends Error { constructor(message: string, public status: number) { super(message); } }
@@ -118,8 +118,8 @@ export function HubProvider({ children, keeper }: { children: ReactNode; keeper?
         try {
           const result = await fetch(`${origins.app}/api/cafe?status`, { signal: AbortSignal.timeout(8000) });
           if (!result.ok) return;
-          const { settings, offers = [] } = await result.json() as PublicStatus;
-          setData(previous => ({ ...previous, now: Date.now(), offers, settings: { ...previous.settings, ...settings } }));
+          const { settings, offers = [], popup = null } = await result.json() as PublicStatus;
+          setData(previous => ({ ...previous, now: Date.now(), offers, popup, settings: { ...previous.settings, ...settings } }));
         } catch { /* The site stays in its safe state: coming soon. */ }
       };
       tick();
