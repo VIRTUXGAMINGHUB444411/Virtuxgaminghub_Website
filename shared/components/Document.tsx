@@ -10,11 +10,12 @@ import "@fontsource/pinyon-script/latin-400.css";
 import "@fontsource/google-sans-code/latin-500.css";
 import "../styles/globals.css";
 import { HubProvider } from "./hub/client";
+import { Maintenance } from "./hub/Maintenance";
 
 export const icons = { icon: "/icon-64.png", apple: "/apple-touch-icon.png" };
 export const siteViewport: Viewport = { themeColor: "#070405", viewportFit: "cover" };
 
 /** The page frame every service shares: fonts, styles and live café data. */
 export function Document({ children, Provider = HubProvider }: { children: ReactNode; Provider?: ComponentType<{ children: ReactNode }> }) {
-  return <html lang="en"><body><Provider>{children}</Provider></body></html>;
+  return <html lang="en"><body><Provider><Maintenance>{children}</Maintenance></Provider></body></html>;
 }

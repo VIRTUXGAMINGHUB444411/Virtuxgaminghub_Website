@@ -16,6 +16,6 @@ export default function ContactPage() {
         <a className="text-link" href={`https://wa.me/${settings.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">Message the café <ArrowUpRight size={16} /></a></section>
       <section className="panel stack"><h2><Mail size={21} /> Email the team</h2><a className="text-link" style={{ overflowWrap: "anywhere", display: "block" }} href={`mailto:${settings.email}`}>{settings.email}</a><Link href="/feedback" className="text-link">Send feedback <ArrowUpRight size={16} /></Link></section>
     </div>
-    <section className="panel stack spaced"><h2>Café policies</h2><div><strong>Booking changes</strong><p>{settings.cancellation}</p></div><div><strong>Terms</strong><p>{settings.terms}</p></div><div><strong>Privacy</strong><p>{settings.privacy}</p></div></section>
+    <section className="panel stack spaced"><h2>Café policies</h2><div><strong>Booking changes</strong><p>{settings.cancellation}</p></div><div><strong>Terms</strong><p>{settings.terms}</p></div><div><strong>Privacy</strong><p>{settings.privacy}</p></div><Link href="/policies" className="text-link">Read the full café, refund and privacy policies <ArrowUpRight size={16} /></Link></section>
   </div>;
 }

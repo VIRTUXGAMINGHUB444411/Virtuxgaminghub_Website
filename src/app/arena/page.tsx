@@ -13,7 +13,7 @@ export default function ArenaPage() {
   const { data, ready } = useHub();
   const [setup, setSetup] = useState<Category>("ps5");
   return <div className="site-width page">
-    <PageHeading image="/arena/red-pc.webp" eyebrow={<OpenStatus />} title={<>Pick your <i>S</i>ide.</>}
+    <PageHeading image="/arena/red-pc.webp" eyebrow={<OpenStatus desk="gaming" />} title={<>Pick your <i>S</i>ide.</>}
       detail="Six gaming PCs or the PlayStation 5 lounge. Compare the setups, check the prices and choose your seat."
       action={<><Link href="/book" className="button primary"><CalendarDays size={17} /> Book a station</Link><a href="#prices" className="button ghost">See all prices</a></>} />
     <div className="arena-grid">{offered.map(type => {

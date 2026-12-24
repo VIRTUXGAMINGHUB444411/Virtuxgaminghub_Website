@@ -5,7 +5,9 @@ import { comingSoon, opening, service } from "@virtux/shared/lib/services";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, CalendarDays, Clock3, Coffee, Gamepad2, Gift, Map, MapPin, QrCode, Ticket, UserRound } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useHub } from "./client";
+import type { Desk } from "@virtux/shared/lib/cafe/hours";
+import { useDesk, useHub } from "./client";
+import { OfferStrip } from "./OfferStrip";
 import { indiaDate, indiaTime } from "@virtux/shared/lib/cafe/model";
 import dynamic from "next/dynamic";
 
@@ -56,12 +58,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const { data, online } = useHub();
   const { settings, user } = data;
   const beforeOpening = service === "www" && data.now > 0 && data.now < opening;
-  if (pathname === "/") return <main id="main" className="experience-home">{children}</main>;
+  if (pathname === "/") return <>{service === "www" && <div className="offer-top"><OfferStrip /></div>}<main id="main" className="experience-home">{children}</main></>;
   // The public website does not read the session, so its button opens the app, which asks for a sign-in if needed.
   const account = service === "www" || user?.role === "Customer" ? "/dashboard" : user ? "/admin" : "/login";
   const accountLabel = comingSoon ? "Login" : service === "www" ? "My account" : !user ? "Sign in" : user.role === "Customer" ? "Account" : "Staff desk";
   return <>
     <header className="site-header">
+      {service === "www" && <OfferStrip />}
       <div className="nav-bar glass">
         <Brand name={settings.name} logo={settings.logo} />
         <MainNav links={nav} current={pathname} />
@@ -88,15 +91,16 @@ export function Shell({ children }: { children: ReactNode }) {
         <div><strong>At the café</strong>{!comingSoon && <><Link href="/dine"><QrCode size={15} /> Table ordering</Link><Link href="/dashboard">Player dashboard</Link></>}<Link href="/feedback">Leave feedback</Link><Link href="/about">About VIRTUX</Link></div>
         <div><strong>Find us</strong><p><MapPin size={16} /> {settings.address}</p><p><Clock3 size={16} /> {clockLabel(settings.open)} – {clockLabel(settings.close)}{beforeOpening && ", from 1 January 2027"}</p><a href={settings.maps} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={15} /></a>{settings.social && <a href={settings.social} target="_blank" rel="noreferrer">Social media <ArrowUpRight size={15} /></a>}</div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} {settings.name}</span><Link href="/contact">Contact & café policies</Link></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} {settings.name}</span><Link href="/policies">Policies, refunds & privacy</Link><Link href="/contact">Contact</Link></div>
     </div></footer>
     <nav className="site-dock glass" aria-label="Quick navigation">
       {dock.map(({ href, label, Icon }) => <Link key={href} href={href} aria-current={href === pathname ? "page" : undefined} className={href === "/book" ? "dock-book" : href === pathname ? "selected" : ""}><Icon size={20} />{label}</Link>)}
     </nav>
   </>;
 }
-export function OpenStatus() {
-  const { data } = useHub();
+export function OpenStatus({ desk }: { desk?: Desk }) {
+  const { data } = useHub(), live = useDesk(desk ?? "cafe");
+  if (desk && data.settings.launched) return <span className={`status-pill ${live.open ? "good" : "dim"}`}><i />{live.label}</span>;
   if (service === "www" && data.now && data.now < opening) return <span className="status-pill wait"><i />Opening 1 January 2027</span>;
   const date = indiaDate(data.now), time = indiaTime(data.now);
   const open = !!data.now && time >= data.settings.open && time < data.settings.close && !data.settings.holidays.split(",").map(value => value.trim()).includes(date);

@@ -1,4 +1,4 @@
-import { indiaDate, indiaTime, type Settings } from "./model";
+import { indiaDate, indiaTime, type OfferView, type Settings } from "./model";
 
 /** The two things players can do online: book gaming, and order food. */
 export type Desk = "gaming" | "cafe";
@@ -32,6 +32,8 @@ function moment(now: number, days: number, time: string) {
 const weekday = (now: number) => new Date(now + 330 * minute).getUTCDay();
 const holiday = (settings: Settings, now: number) => settings.holidays.split(",").map(value => value.trim()).includes(indiaDate(now));
 
+/** Whether staff marked the weekday of `time` as closed for this desk. Players cannot reserve such a day in advance either. */
+export const dayOff = (settings: Settings, desk: Desk, time: number) => deskHours(settings, desk).days[weekday(time)].off;
 /** Whether one desk takes requests now. Before the master switch is on, nothing does. */
 export function deskState(settings: Settings, desk: Desk, now: number): DeskState {
   if (!settings.launched) return { open: false, soon: true, label: "Coming soon", next: 0 };
@@ -53,8 +55,8 @@ export function deskState(settings: Settings, desk: Desk, now: number): DeskStat
 }
 
 /** The short public answer the website asks for. It carries no personal data. */
-export function publicStatus(settings: Settings, now: number) {
-  const { launched = false, holidays, open, close } = settings;
-  return { now, settings: { launched, holidays, open, close, gaming: deskHours(settings, "gaming"), cafe: deskHours(settings, "cafe") } };
+export function publicStatus(settings: Settings, now: number, offers: OfferView[] = []) {
+  const { launched = false, maintenance = false, holidays, open, close } = settings;
+  return { now, offers, settings: { launched, maintenance, holidays, open, close, gaming: deskHours(settings, "gaming"), cafe: deskHours(settings, "cafe") } };
 }
 export type PublicStatus = ReturnType<typeof publicStatus>;

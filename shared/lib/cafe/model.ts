@@ -1,4 +1,5 @@
 import type { CafeItem } from "@virtux/shared/data/cafeData";
+import type { Consent } from "../legal";
 import type { DeskHours } from "./hours";
 
 export const categories = {
@@ -15,6 +16,10 @@ export interface Person {
   role: Role; active: boolean; created: number; password: string; minutes: number; purchased: number;
   emailVerified?: boolean; phoneVerified?: boolean; mfaSecret?: string; mfaLast?: number; recovery?: string[];
   stamps: number; notes: string; discount: number; shift: string; lastLogin?: number; mustReset?: boolean;
+  /** The policies this player accepted. Missing when they never did, or took it back. */
+  consent?: Consent;
+  /** When the player asked for their account to be erased. */
+  erasure?: number;
 }
 export type Profile = Omit<Person, "clerkId" | "password" | "mfaSecret" | "mfaLast" | "recovery"> & { mfaEnabled: boolean };
 export interface Station {
@@ -87,6 +92,23 @@ export interface Notice {
 export interface Campaign {
   id: string; title: string; text: string; link: string; photo: string; audience: string; actor: string; created: number;
   people: number; phones: number; delivered: number; until?: number;
+  /** Set when players can register for it. Without this it is only a message. */
+  offer?: Offer;
+}
+export const offerStates = ["Registered", "Confirmed", "Completed", "Declined"] as const;
+export interface OfferEntry { person: string; at: number; status: typeof offerStates[number]; updated: number; actor?: string }
+export interface Offer {
+  start: number; end: number; limit: number; live: boolean; /** When staff switched it off before its time. */ stopped?: number;
+  /** When the players were told. */ announced?: number; entries: OfferEntry[];
+}
+export type OfferState = "Draft" | "Scheduled" | "Live" | "Full" | "Ended";
+/** A declined registration gives its place back. */
+export const offerTaken = (offer: Offer) => offer.entries.filter(entry => entry.status !== "Declined").length;
+export const offerState = (offer: Offer, now: number): OfferState => offer.stopped || (offer.live && offer.end <= now) ? "Ended" : !offer.live ? "Draft"
+  : offer.start > now ? "Scheduled" : offerTaken(offer) >= offer.limit ? "Full" : "Live";
+export interface OfferView {
+  id: string; title: string; text: string; photo: string; start: number; end: number; limit: number; left: number; state: OfferState;
+  mine?: Pick<OfferEntry, "status" | "at" | "updated">;
 }
 /** A browser that agreed to notifications. `offers` is the player's own choice about campaigns. */
 export interface Device { id: string; person: string; endpoint: string; p256dh: string; auth: string; offers: boolean; created: number }
@@ -109,7 +131,7 @@ export interface Settings {
   stampGaming: boolean; stampFood: boolean; stampPass: boolean; stampDiscounted: boolean;
   campaign: string; birthdayReward: string; notifications: boolean; peakStart: number; peakEnd: number; happy: number; links?: QrLink[];
   /** The one switch that opens online booking, ordering, rewards and passes. Off until the café opens. */
-  launched?: boolean; gaming?: DeskHours; cafe?: DeskHours;
+  launched?: boolean; /** Everything public shows only a maintenance notice. */ maintenance?: boolean; gaming?: DeskHours; cafe?: DeskHours;
 }
 /** A signed-in browser. The id is a token digest, or the Clerk session id. */
 export interface Login { id: string; person: string; expires: number; touched: number }
@@ -127,11 +149,11 @@ export interface Data {
   logins: Login[]; challenges: Challenge[]; requests: SavedRequest[]; devices: Device[]; qrAccess: QrAccess[]; gatewayOrders: GatewayOrder[];
 }
 export interface Snapshot {
-  now: number; settings: Settings; integrations?: { email: boolean; sms: boolean; payments: boolean; push?: string }; user: Profile | null; permissions: string[];
+  now: number; /** Says which state of the café this is. */ version?: string; settings: Settings; integrations?: { email: boolean; sms: boolean; payments: boolean; push?: string }; user: Profile | null; permissions: string[];
   stations: (Station & { status: string })[]; products: Product[]; plans: Plan[];
   bookings: Booking[]; sessions: Session[]; dining: Omit<Dining, "code">[]; orders: Order[];
   memberships: Membership[]; invoices: Invoice[]; transactions: Transaction[]; ledger: Ledger[];
-  notices: Notice[]; reviews: Feedback[];
+  notices: Notice[]; reviews: Feedback[]; offers: OfferView[];
   admin?: { founder: string; campaigns: Campaign[]; reach: { person: string; offers: boolean }[]; passes: Omit<StartPass, "code">[]; people: Profile[]; audit: Audit[]; expenses: Expense[] };
 }
 
@@ -152,6 +174,9 @@ export function qrCodes(settings: Settings, stations: Pick<Station, "id" | "name
   return [...fixed.map(entry => ({ target: entry.home, active: true, updated: 0, ...links.find(link => link.id === entry.id), ...entry, fixed: true })),
     ...links.filter(link => !fixed.some(entry => entry.id === link.id)).map(link => ({ ...link, fixed: false, home: "" }))];
 }
+/** An erased account keeps its row so old bills still add up, but nobody can edit it or fill it in again. */
+export const erasedMail = "@erased.invalid";
+export const isErased = (entry: Pick<Person, "email">) => entry.email.endsWith(erasedMail);
 export const isLive = (session: Session) => session.status === "Running" || session.status === "Paused";
 export const remaining = (session: Session, now: number) =>
   session.status === "Paused" ? session.remaining ?? 0 : session.status === "Running" ? Math.max(0, session.end - now) : 0;
@@ -185,12 +210,36 @@ export function rateFor(station: Station, timestamp: number, settings: Settings)
   if (station.weekend > 0 && [0, 6].includes(time.getUTCDay())) return station.weekend;
   return Math.round(station.rate * (100 - settings.happy) / 100 * 100) / 100;
 }
-/** Rings around a player's picture, earned by what they have paid in total, in rupees. */
+/** Rings around a player's picture, earned by what they paid in their current 30 days, in rupees. */
 export const tiers = [{ id: "silver", name: "Silver", from: 1000 }, { id: "gold", name: "Gold", from: 3000 }, { id: "platinum", name: "Platinum", from: 5000 }] as const;
 export const tierFor = (spent: number) => tiers.findLast(entry => spent >= entry.from);
 /** Money received from one person, less refunds. Unpaid bills do not count. */
 export const netPaid = (person: string, transactions: Transaction[]) => Math.round(transactions
   .filter(entry => entry.person === person).reduce((sum, entry) => sum + (entry.type === "Refund" ? -entry.amount : entry.amount), 0) * 100) / 100;
+/** Every account has its own 30 day periods, counted from the day it was opened. The ring starts again with each one. */
+export const ringDays = 30;
+export function ringPeriod(created: number, now: number) {
+  const length = ringDays * 86400000, start = created + Math.max(0, Math.floor((now - created) / length)) * length;
+  return { start, end: start + length };
+}
+export const ringPaid = (person: Pick<Person, "id" | "created">, transactions: Transaction[], now: number) => {
+  const { start } = ringPeriod(person.created, now);
+  return Math.max(0, netPaid(person.id, transactions.filter(entry => entry.created >= start)));
+};
+/** What one person paid in each block of `months` calendar months (1, 6 or 12), newest first, in India time. */
+export function paidByPeriod(person: string, transactions: Transaction[], months: 1 | 6 | 12) {
+  const mine = transactions.filter(entry => entry.person === person), blocks = new Map<string, Transaction[]>();
+  for (const entry of mine) {
+    const [year, month] = indiaDate(entry.created).split("-").map(Number), first = Math.floor((month - 1) / months) * months + 1;
+    const key = `${year}-${String(first).padStart(2, "0")}`;
+    blocks.set(key, [...blocks.get(key) ?? [], entry]);
+  }
+  const name = (year: number, month: number) => new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
+  return [...blocks].sort(([a], [b]) => b.localeCompare(a)).map(([key, entries]) => {
+    const [year, month] = key.split("-").map(Number);
+    return { key, label: months === 12 ? String(year) : months === 1 ? name(year, month) : `${name(year, month)} to ${name(year, month + 5)}`, paid: netPaid(person, entries), payments: entries.filter(entry => entry.type !== "Refund").length };
+  });
+}
 export const paid = (invoice: Invoice, transactions: Transaction[]) => Math.round(transactions
   .filter(transaction => transaction.invoice === invoice.id)
   .reduce((sum, transaction) => sum + (transaction.type === "Refund" ? -transaction.amount : transaction.amount), 0) * 100) / 100;

@@ -15,7 +15,7 @@ export default function CafePage() {
         <div><h1>VIRTUX <i>C</i>afé</h1><p>Coffee, mocktails, momos, burgers, desserts and squad combos</p></div>
         <div className="button-row"><a href="#menu" className="button primary">See the menu</a><Link href="/dine" className="button ghost"><QrCode size={17} /> Order from my account</Link></div>
       </div>
-      <div className="cafe-facts"><OpenStatus /><span><Clock3 size={15} /> {clockLabel(settings.open)} to {clockLabel(settings.close)}</span><a href={settings.maps} target="_blank" rel="noreferrer"><MapPin size={15} /> {settings.address.split(",")[0]}, Ranaghat</a></div>
+      <div className="cafe-facts"><OpenStatus desk="cafe" /><span><Clock3 size={15} /> {clockLabel(settings.open)} to {clockLabel(settings.close)}</span><a href={settings.maps} target="_blank" rel="noreferrer"><MapPin size={15} /> {settings.address.split(",")[0]}, Ranaghat</a></div>
     </header>
     <Menu />
   </div>;
