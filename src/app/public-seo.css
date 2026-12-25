@@ -1,0 +1,62 @@
+.site-breadcrumb {
+  padding-top: 115px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.site-breadcrumb ol {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-breadcrumb li + li::before {
+  content: "/";
+  margin-right: 8px;
+}
+
+.site-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+:root #main .site-breadcrumb ~ .page {
+  padding-top: 24px;
+}
+
+:root:has(.site-header .offer-strip) .site-breadcrumb { padding-top: 145px; }
+
+@media (max-width: 700px) {
+  .site-breadcrumb { padding-top: 88px; }
+  :root:has(.site-header .offer-strip) .site-breadcrumb { padding-top: 118px; }
+}
+
+.visit-overview {
+  max-width: 920px;
+  margin-inline: auto;
+  padding: clamp(28px, 6vw, 80px) 0;
+}
+
+.visit-overview .page-heading {
+  margin-block: 28px;
+}
+
+:root:has(.offer-strip) .visit-overview {
+  padding-top: max(72px, clamp(28px, 6vw, 80px));
+}
+
+.visit-overview :is(section + section, nav + section) {
+  margin-top: 16px;
+}
+
+.visit-guide .panel { max-width: 920px; }
+
+.visit-guide p .text-link { display: inline; }
+
+/* The one-word name is wider than a phone at the usual heading size. */
+@media (max-width: 700px) {
+  .visit-overview .page-heading h1 { font-size: min(58px, 9.4vw); line-height: 1; }
+}

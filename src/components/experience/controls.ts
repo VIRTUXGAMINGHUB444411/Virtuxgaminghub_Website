@@ -32,6 +32,8 @@ export function runExperience(root: HTMLElement, canvas: HTMLCanvasElement, disp
   let drag: {id:number; x:number; y:number; startX:number; startY:number; path:Point[]} | undefined;
   const entering = () => root.dataset.entering === "true";
   const menuOpen = () => root.dataset.menu === "true";
+  const viewingVisit = () => ["#plan-your-visit", "#visit-faq"].includes(location.hash);
+  const matchSound = () => sound.mute(document.hidden || screen.muted || viewingVisit());
   function enter(x=.5, y=.5) {
     if (screen.phase !== "draw") return;
     sound.unlock();
@@ -57,6 +59,8 @@ export function runExperience(root: HTMLElement, canvas: HTMLCanvasElement, disp
     set({phase:"draw",chapter:0,map:false});
   }
   function goToHash() {
+    matchSound();
+    if (viewingVisit()) return;
     const hash = location.hash.slice(1);
     const destination = chapters.find(c=>c.hash===hash);
     if (hash==="map") jump(100);
@@ -146,7 +150,7 @@ export function runExperience(root: HTMLElement, canvas: HTMLCanvasElement, disp
     drag=undefined;
   }
   function keydown(event:KeyboardEvent) {
-    if (entering() || menuOpen() || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (viewingVisit() || entering() || menuOpen() || event.altKey || event.metaKey || event.ctrlKey) return;
     if (control(event) && ["Enter"," "].includes(event.key)) return;
     if (!["ArrowUp","ArrowDown","ArrowRight","ArrowLeft","PageUp","PageDown"," ","Enter","Home","End"].includes(event.key)) return;
     event.preventDefault();
@@ -204,6 +208,10 @@ export function runExperience(root: HTMLElement, canvas: HTMLCanvasElement, disp
   function draw(now:number) {
     const dt=clamp(now-last,0,85);
     last=now;
+    if (viewingVisit()) {
+      frame=requestAnimationFrame(draw);
+      return;
+    }
     state.calm=reduced.matches;
     if(screen.phase==="melt"){
       state.melt=clamp((now-meltStart)/(state.calm?90:1470));
@@ -228,7 +236,7 @@ export function runExperience(root: HTMLElement, canvas: HTMLCanvasElement, disp
   window.addEventListener("pointercancel",up,{signal});
   window.addEventListener("keydown",keydown,{signal});
   window.addEventListener("hashchange",goToHash,{signal});
-  document.addEventListener("visibilitychange",()=>sound.mute(document.hidden || screen.muted),{signal});
+  document.addEventListener("visibilitychange",matchSound,{signal});
   function ready() {
     if (signal.aborted) return;
     window.clearTimeout(timeout);

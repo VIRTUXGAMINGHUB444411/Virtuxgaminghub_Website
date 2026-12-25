@@ -28,29 +28,29 @@ function Opening() {
 }
 
 function Captions() {
-  return <div className="vx-captions">
+  return <div className="vx-captions" aria-hidden="true">
     <div data-beat="-4 1.25 2.25" className="vx-hero-logo" aria-hidden="true"><Logo3D motion="show" /></div>
-    <h1 data-beat="-4 1.25 2.25" className="vx-title" aria-label="VIRTUX Gaming">
+    <div data-beat="-4 1.25 2.25" className="vx-title">
       <span>Virtux</span><span><i>G</i>aming</span>
-    </h1>
+    </div>
     <Opening />
-    <h2 data-beat="7 13.1 2.4" className="vx-nw"><i>O</i>ne more</h2>
-    <h2 data-beat="10 14.5 2.4" className="vx-se">round<span>?</span></h2>
-    <h2 data-beat="17 18.2 1.7" className="vx-center">Press <i>S</i>tart</h2>
-    <h2 data-beat="24 28.9 2" className="vx-nw"><i>P</i>ick your</h2>
-    <h2 data-beat="26 30 2" className="vx-se">side.</h2>
-    <h2 data-beat="33 37 2" className="vx-nw"><i>P</i>C or PS5<span>?</span></h2>
-    <h2 data-beat="34 38 2" className="vx-se">Your call.</h2>
-    <h2 data-beat="44 48 2" className="vx-nw"><i>H</i>alf-time</h2>
-    <h2 data-beat="46 49 2" className="vx-se">coffee.</h2>
-    <h2 data-beat="52 57 2" className="vx-nw">From the <i>C</i>afé</h2>
-    <h2 data-beat="54 57 2" className="vx-se">to your seat.</h2>
-    <h2 data-beat="64 68 2" className="vx-nw"><i>E</i>very visit</h2>
-    <h2 data-beat="66 69 2" className="vx-se">counts.</h2>
-    <h2 data-beat="72 78 2" className="vx-nw">Collect <i>S</i>tamps.</h2>
-    <h2 data-beat="74 79 2" className="vx-se">Earn rewards.</h2>
-    <h2 data-beat="86 91 3" className="vx-center"><i>V</i>irtux</h2>
-    <h2 data-beat="94 98 1.7" className="vx-nw">In <i>R</i>anaghat.</h2>
+    <div data-beat="7 13.1 2.4" className="vx-nw"><i>O</i>ne more</div>
+    <div data-beat="10 14.5 2.4" className="vx-se">round<span>?</span></div>
+    <div data-beat="17 18.2 1.7" className="vx-center">Press <i>S</i>tart</div>
+    <div data-beat="24 28.9 2" className="vx-nw"><i>P</i>ick your</div>
+    <div data-beat="26 30 2" className="vx-se">side.</div>
+    <div data-beat="33 37 2" className="vx-nw"><i>P</i>C or PS5<span>?</span></div>
+    <div data-beat="34 38 2" className="vx-se">Your call.</div>
+    <div data-beat="44 48 2" className="vx-nw"><i>H</i>alf-time</div>
+    <div data-beat="46 49 2" className="vx-se">coffee.</div>
+    <div data-beat="52 57 2" className="vx-nw">From the <i>C</i>afé</div>
+    <div data-beat="54 57 2" className="vx-se">to your seat.</div>
+    <div data-beat="64 68 2" className="vx-nw"><i>E</i>very visit</div>
+    <div data-beat="66 69 2" className="vx-se">counts.</div>
+    <div data-beat="72 78 2" className="vx-nw">Collect <i>S</i>tamps.</div>
+    <div data-beat="74 79 2" className="vx-se">Earn rewards.</div>
+    <div data-beat="86 91 3" className="vx-center"><i>V</i>irtux</div>
+    <div data-beat="94 98 1.7" className="vx-nw">In <i>R</i>anaghat.</div>
   </div>;
 }
 
@@ -101,7 +101,7 @@ export default function Experience() {
     [data.settings.loyalty?`Collect ${data.settings.rewardSize} stamps for a gift.`:"Visit the café.","Rewards","/rewards"],
     ["VIRTUX Gaming, Ranaghat.","Directions",data.settings.maps]
   ][chapter];
-  return <div ref={root} className="vx" data-phase={phase} data-entering={!entered} data-menu={menu} data-fallback={screen.fallback} data-map={map} data-chapter={chapter}>
+  return <div ref={root} id="map" className="vx" data-phase={phase} data-entering={!entered} data-menu={menu} data-fallback={screen.fallback} data-map={map} data-chapter={chapter}>
     {poster && <img className="vx-poster" src={poster} alt="" />}
     <canvas ref={canvas} className="vx-world" role="img" aria-label="VIRTUX Gaming interactive 3D experience" />
     {!entered && <HeadsetIntro ready={phase !== "loading"} onEntered={() => setEntered(true)} />}
@@ -109,6 +109,7 @@ export default function Experience() {
       <button type="button" aria-label="Draw a zero or press Enter to begin" onClick={()=>api.current?.enter()}>Draw a zero</button>
     </div>
     <Captions />
+    {(!entered || phase !== "story") && <a className="vx-visit vx-glass" href="#plan-your-visit">Plan your visit</a>}
     <div className="vx-map" inert={!entered} hidden={!map} aria-label="Explore VIRTUX Gaming">
       {destinations.map(([url,name])=><Link key={url} href={url} data-map-pin="">{name} <ArrowUpRight size={12}/></Link>)}
       <div className="vx-zoom">
@@ -143,6 +144,7 @@ export default function Experience() {
             <Link href="/cafe">Café menu</Link>{!comingSoon&&<Link href="/dine">Table ordering</Link>}
             <Link href="/rewards">Rewards</Link><Link href="/dashboard">{comingSoon?"Login":"My account"}</Link>
             <Link href="/contact">Contact</Link>
+            <a href="#plan-your-visit" onClick={() => setMenu(false)}>Plan your visit</a>
           </nav>
           <div className="vx-dock-row">
             <button type="button" className="vx-emblem" aria-label="VIRTUX Gaming home" onClick={()=>{api.current?.jump(0);setMenu(false);}}><Logo3D /></button>

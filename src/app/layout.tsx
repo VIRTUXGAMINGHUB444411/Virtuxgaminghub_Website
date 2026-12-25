@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Document, icons, siteViewport } from "@virtux/shared/components/Document";
 import { Shell } from "@virtux/shared/components/hub/Shell";
+import { siteName, siteOrigin } from "@/lib/seo";
+import "./public-seo.css";
 
 export const metadata: Metadata = {
-  title: { default: "VIRTUX Gaming | Ranaghat", template: "%s | VIRTUX Gaming" },
-  description: "Gaming PCs, PlayStation 5 and a café at VIRTUX Gaming, Ranaghat. See the setups, the menu and the prices.",
+  metadataBase: new URL(siteOrigin),
+  title: siteName,
   icons,
 };
 export const viewport = siteViewport;
