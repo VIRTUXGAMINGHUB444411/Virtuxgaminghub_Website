@@ -54,7 +54,7 @@ export interface StartPass {
   id: string; code: string; station: string; label: string; minutes: number; person: string; name: string; booking: string;
   wallet: boolean; membership: string; game: string; actor: string; created: number; expires: number; used: string;
 }
-export interface Dining { id: string; table: string; expires: number; code: string; person: string; created: number }
+export interface Dining { id: string; table: string; expires: number; code: string; qrCode?: string; person: string; created: number }
 export interface Plan {
   id: string; name: string; kind: string; days: number; minutes: number; daily: number; price: number;
   category: Category | ""; stations: string; terms: string; active: boolean;
@@ -138,7 +138,11 @@ export interface Audit { id: string; actor: string; action: string; detail: stri
 export interface Expense { id: string; note: string; created: number; amount: number; method: PaymentMethod }
 /** A printed QR code holds only /q/<id>. Where that leads is kept here, so staff can change it at any time. */
 export interface QrLink { id: string; name: string; target: string; active: boolean; updated: number }
+export const defaultRateLimit = { enabled: true, requests: 60, blockSeconds: 60 };
+export const rateLimitWindowSeconds = 5;
+
 export interface Settings {
+  rateLimit?: typeof defaultRateLimit;
   name: string; logo: string; favicon: string; banner: string; accent: string; address: string; phone: string;
   email: string; social: string; maps: string; open: string; close: string; holidays: string;
   currency: "INR"; timezone: "Asia/Kolkata"; terms: string; privacy: string; cancellation: string;
@@ -168,15 +172,15 @@ export interface Data {
 export interface Snapshot {
   now: number; /** Says which state of the café this is. */ version?: string; settings: Settings; integrations?: { email: boolean; sms: boolean; payments: boolean; push?: string }; user: Profile | null; permissions: string[];
   stations: (Station & { status: string })[]; products: Product[]; plans: Plan[];
-  bookings: Booking[]; sessions: Session[]; dining: Omit<Dining, "code">[]; orders: Order[];
+  bookings: Booking[]; sessions: Session[]; dining: Omit<Dining, "code" | "qrCode">[]; orders: Order[];
   memberships: Membership[]; invoices: Invoice[]; transactions: Transaction[]; ledger: Ledger[];
   notices: Notice[]; reviews: Feedback[]; offers: OfferView[]; coupons: CouponView[]; /** Only the public website gets this. */ popup?: PopupView | null;
   admin?: { founder: string; campaigns: Campaign[]; reach: { person: string; offers: boolean }[]; passes: Omit<StartPass, "code">[]; people: Profile[]; audit: Audit[]; expenses: Expense[] };
 }
 
 export const permissions: Record<StaffRole, string[]> = {
-  Owner: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "settings", "backup", "audit"],
-  Manager: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "audit"],
+  Owner: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "mail", "settings", "backup", "audit", "rate-limits"],
+  Manager: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "mail", "audit"],
   Cashier: ["dashboard", "billing", "orders", "reports"],
   "Gaming Operator": ["dashboard", "stations", "sessions", "qr"],
   "Kitchen Staff": ["dashboard", "orders"],
@@ -260,3 +264,9 @@ export function paidByPeriod(person: string, transactions: Transaction[], months
 export const paid = (invoice: Invoice, transactions: Transaction[]) => Math.round(transactions
   .filter(transaction => transaction.invoice === invoice.id)
   .reduce((sum, transaction) => sum + (transaction.type === "Refund" ? -transaction.amount : transaction.amount), 0) * 100) / 100;
+
+export const mailFolders = ["inbox", "sent", "spam", "trash"] as const;
+export type MailFolder = typeof mailFolders[number];
+export interface MailItem { id: string; out: boolean; from: string; to: string; subject: string; snippet: string; read: boolean; starred: boolean; /** Outgoing mail: queued, sending, sent or failed. */ state: string; files: number; created: number }
+export interface MailMessage extends MailItem { cc: string; replyTo: string; text: string; html: string; error?: string; attachments: { id: string; name: string; size: number }[] }
+export interface MailList { addresses: string[]; unread: number; messages: MailItem[]; more: boolean }

@@ -4,5 +4,6 @@
 /book https://app.virtuxgaminghub.com/book 302
 /dashboard https://app.virtuxgaminghub.com/dashboard 302
 /dine https://app.virtuxgaminghub.com/dine 302
+/feedback https://app.virtuxgaminghub.com/feedback 302
 /station/* https://app.virtuxgaminghub.com/station/:splat 302
 /receipt/* https://app.virtuxgaminghub.com/receipt/:splat 302

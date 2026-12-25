@@ -17,7 +17,7 @@ export const comingSoon = service === "www" && process.env.NEXT_PUBLIC_OPEN !== 
 
 const owners: [RegExp, Service][] = [
   [/^\/(sign-in|sign-out|continue|account)$/, "auth"],
-  [/^\/(dashboard|book|dine)$|^\/(station|start|q)(\/|$)/, "app"],
+  [/^\/(dashboard|book|dine|feedback)$|^\/(station|start|q)(\/|$)/, "app"],
 ];
 
 /** The full address of a page, whichever service it belongs to. */
@@ -36,7 +36,7 @@ export function address(path: string): string {
 export function link(path: string) {
   if (!path.startsWith("/") || path.startsWith("//")) return path;
   const target = address(path), own = origins[service];
-  return target.startsWith(`${own}/`) ? target.slice(own.length) : comingSoon ? "/coming-soon" : target;
+  return target.startsWith(`${own}/`) ? target.slice(own.length) : comingSoon && path !== "/feedback" ? "/coming-soon" : target;
 }
 /** Where a visitor may be sent after signing in. Anything outside the four services is dropped. */
 export function safeReturn(value: string | null | undefined) {
