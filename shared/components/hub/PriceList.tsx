@@ -1,89 +1,89 @@
 "use client";
 
 import Link from "@virtux/shared/components/Link";
-import { useEffect, useState } from "react";
-import { ArrowRight, CalendarDays, MessageCircle } from "lucide-react";
-import {
-  MEMBERSHIP_LIMITED_MONTHLY, MEMBERSHIP_LIMITED_WEEKLY, MEMBERSHIP_UNLIMITED, PC_SUBSCRIPTIONS, PRICING_RULES,
-  PS5_DUO_SUBSCRIPTIONS, PS5_EXTRA_CONTROLLER_RATES, PS5_SUBSCRIPTIONS, type SubscriptionPack,
-} from "@virtux/shared/data/pricingData";
-import { categories, duration, money, rateFor, type Category } from "@virtux/shared/lib/cafe/model";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowRight, CalendarDays, Clock3, Gamepad2, Hourglass, Infinity as Endless, MessageCircle, Monitor, Plus, Timer } from "lucide-react";
+import { PRICING_RULES } from "@virtux/shared/data/pricingData";
+import { duration, money, planPeriods, planSections, rateFor, setupCategory, setups, type Plan, type PlanPeriod, type PlanSection, type Setup } from "@virtux/shared/lib/cafe/model";
+import { standardController } from "@virtux/shared/lib/cafe/seed";
 import { comingSoon } from "@virtux/shared/lib/services";
 import { useHub } from "./client";
-import { bookLink, categoryIcons, offered, sessionPrices } from "./ui";
+import { Empty, bookLink, sessionPrices } from "./ui";
 
-type Tier = "ps5" | "ps5Duo" | "pc";
-const tiers: Partial<Record<Category, { key: Tier; label: string; packs: SubscriptionPack[] }[]>> = {
-  ps5: [{ key: "ps5", label: "PS5 only", packs: PS5_SUBSCRIPTIONS }, { key: "ps5Duo", label: "With extra controller", packs: PS5_DUO_SUBSCRIPTIONS }],
-  pc: [{ key: "pc", label: "Gaming PC", packs: PC_SUBSCRIPTIONS }],
-};
-const overtime: Partial<Record<Category, string>> = { ps5: PRICING_RULES.overtime.ps5, pc: PRICING_RULES.overtime.pc };
+type Section = "normal" | PlanSection;
+const sections: { key: Section; label: string; detail: string; Icon: typeof Timer }[] = [
+  { key: "normal", label: "Normal pricing", detail: "Pay for one session", Icon: Timer },
+  { key: "hours", label: planSections.hours, detail: "Buy hours, play any day", Icon: Hourglass },
+  { key: "limited", label: planSections.limited, detail: "Fixed hours every day", Icon: Clock3 },
+  { key: "unlimited", label: planSections.unlimited, detail: "No daily hour limit", Icon: Endless },
+];
+const setupIcons: Record<Setup, ReactNode> = { ps5: <Gamepad2 size={24} />, ps5Duo: <><Gamepad2 size={24} /><Plus size={14} /><Gamepad2 size={24} /></>, pc: <Monitor size={24} /> };
+const hoursText = (hours: number) => `${hours} ${hours === 1 ? "hour" : "hours"}`;
 
-/** What the visitor has tapped: an hourly session goes to booking, anything else to a WhatsApp request. */
-interface Pick { id: string; label: string; price: number; minutes?: number }
+/** What the visitor has tapped: a normal session goes to booking, anything else to a WhatsApp request. */
+interface Choice { id: string; name: string; label: string; price: number; minutes?: number; detail?: ReactNode }
 
-export function PriceList({ type, onType }: { type: Category; onType: (type: Category) => void }) {
+/** Setup first, then the way of paying, then weekly or monthly. Only one group of prices is on screen at a time. */
+export function PriceList({ setup, onSetup }: { setup: Setup; onSetup: (setup: Setup) => void }) {
   const { data, ready } = useHub();
-  const [pick, setPick] = useState<Pick | null>(null);
-  const [tierKey, setTierKey] = useState<Tier>("ps5");
-  const [period, setPeriod] = useState<"weekly" | "monthly">("weekly");
-  useEffect(() => { setPick(null); }, [type]);
-  const open = offered.filter(key => data.stations.some(station => station.active && station.category === key));
-  const stations = data.stations.filter(station => station.active && station.category === type);
-  if (!stations.length) return null;
-  const hourly = sessionPrices(stations[0], Math.min(...stations.map(station => rateFor(station, data.now, data.settings))));
-  const tier = tiers[type]?.find(entry => entry.key === tierKey) ?? tiers[type]?.[0];
-  const limited = tier && (period === "weekly" ? MEMBERSHIP_LIMITED_WEEKLY : MEMBERSHIP_LIMITED_MONTHLY)[tier.key];
-  const setup = tier?.key === "ps5Duo" ? `${categories[type]} + 1 extra controller` : categories[type];
-  const first = hourly.find(([minutes]) => minutes === 60) ?? hourly[0];
-  const chosen: Pick = pick ?? { id: `h${first[0]}`, label: duration(first[0]), price: first[1], minutes: first[0] };
-  const ask = `https://wa.me/${data.settings.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi VIRTUX Gaming, I’d like the ${chosen.label} for ${setup} (${money(chosen.price)}).`)}`;
-  const free = stations.filter(station => station.status === "Available").length;
-  const action = chosen.minutes && !comingSoon ? <Link className="button primary" href={bookLink(type, chosen.minutes)}><CalendarDays size={16} /> Book this</Link> :
-    <a className="button primary" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={16} /> {chosen.minutes ? "Book on WhatsApp" : "Get this"}</a>;
-  const option = (entry: Pick, name: string, detail?: React.ReactNode) => <button type="button" key={entry.id} className="price" aria-pressed={chosen.id === entry.id} onClick={() => setPick(entry)}>
-    <span>{name}</span><strong>{money(entry.price)}</strong>{detail && <small>{detail}</small>}</button>;
+  const [section, setSection] = useState<Section>("normal");
+  const [period, setPeriod] = useState<PlanPeriod>("Weekly");
+  const [picked, setPicked] = useState("");
+  useEffect(() => { setPicked(""); }, [setup, section, period]);
+  const stationsOf = (key: Setup) => data.stations.filter(station => station.active && station.category === setupCategory[key]);
+  const controller = data.settings.controller ?? standardController;
+  const normal = (key: Setup): Choice[] => {
+    const stations = stationsOf(key);
+    if (!stations.length) return [];
+    return sessionPrices(stations[0], Math.min(...stations.map(station => rateFor(station, data.now, data.settings)))).flatMap(([minutes, price]) => {
+      const extra = key === "ps5Duo" ? controller[minutes] : 0;
+      return extra === undefined ? [] : [{ id: `n${minutes}`, name: minutes < 60 ? `${minutes} minutes` : minutes % 60 ? duration(minutes) : hoursText(minutes / 60), label: `${duration(minutes)} session`, price: price + extra, minutes,
+        detail: key === "ps5Duo" ? `PS5 ${money(price)} + controller ${money(extra)}` : undefined }];
+    });
+  };
+  const open = (Object.keys(setups) as Setup[]).filter(key => stationsOf(key).length);
+  if (!open.length) return null;
+  const current = open.includes(setup) ? setup : open[0], timed = section === "limited" || section === "unlimited";
+  const plans = section === "normal" ? [] : data.plans.filter(plan => plan.active && plan.setup === current && plan.section === section && (!timed || plan.kind === period)).sort((a, b) => a.minutes - b.minutes);
+  const planChoice = (plan: Plan): Choice => {
+    const total = plan.minutes / 60, was = plan.oldPrice && plan.oldPrice > plan.price ? <><s>{money(plan.oldPrice)}</s> </> : null;
+    return plan.section === "hours" ? { id: plan.id, name: hoursText(total), label: `${total} hour pack`, price: plan.price, detail: <>{was}{money(Math.round(plan.price / total))}/hr</> }
+      : plan.section === "limited" ? { id: plan.id, name: `${hoursText(plan.daily / 60)} a day`, label: `${period.toLowerCase()} membership, ${hoursText(plan.daily / 60)} a day`, price: plan.price, detail: <>{was}{hoursText(total)} in total</> }
+      : { id: plan.id, name: `Unlimited, ${period.toLowerCase()}`, label: `${period.toLowerCase()} unlimited membership`, price: plan.price, detail: <>{was}{plan.days} days</> };
+  };
+  const choices = section === "normal" ? normal(current) : plans.map(planChoice);
+  const chosen = choices.find(entry => entry.id === picked) ?? (section === "normal" ? choices.find(entry => entry.minutes === 60) : undefined) ?? choices[0];
+  const terms = [...new Set(plans.map(plan => plan.terms).filter(Boolean))];
+  const stations = stationsOf(current), free = stations.filter(station => station.status === "Available").length;
+  const ask = chosen && `https://wa.me/${data.settings.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi VIRTUX Gaming, I’d like the ${chosen.label} for ${setups[current]} (${money(chosen.price)}).`)}`;
+  const action = chosen && (chosen.minutes && !comingSoon ? <Link className="button primary" href={bookLink(setupCategory[current], chosen.minutes)}><CalendarDays size={16} /> Book this</Link>
+    : <a className="button primary" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={16} /> {chosen.minutes ? "Book on WhatsApp" : "Get this"}</a>);
+  const { label: title } = sections.find(entry => entry.key === section)!;
 
   return <div className="price-layout">
     <div className="price-main">
-      <div className="filter-row price-tabs" aria-label="Setup">{open.map(key => { const Icon = categoryIcons[key];
-        return <button type="button" key={key} aria-pressed={type === key} onClick={() => onType(key)}><Icon size={16} /> {categories[key]}</button>; })}</div>
+      <div className="price-setups" role="group" aria-label="Setup">{open.map(key => { const from = Math.min(...normal(key).map(entry => entry.price));
+        return <button type="button" key={key} aria-pressed={key === current} onClick={() => onSetup(key)}><span className="price-setup-icon">{setupIcons[key]}</span><b>{setups[key]}</b>{Number.isFinite(from) && <small>From {money(from)}</small>}</button>; })}</div>
+      <div className="price-sections" role="group" aria-label={`Kinds of price for ${setups[current]}`}>{sections.map(({ key, label, detail, Icon }) =>
+        <button type="button" key={key} aria-pressed={key === section} onClick={() => setSection(key)}><Icon size={18} /><span><b>{label}</b><small>{detail}</small></span></button>)}</div>
 
-      <section className="price-group"><h3>Play by the hour</h3>
-        <div className="price-grid">{hourly.map(([minutes, price]) => option({ id: `h${minutes}`, label: duration(minutes), price, minutes }, duration(minutes)))}</div>
-        {type === "cinema" && <p className="fine">{PRICING_RULES.movieRules}</p>}
-        {overtime[type] && <p className="fine">Running over: {overtime[type]}.</p>}
+      <section className="price-group" aria-live="polite"><div className="row-between row-wrap"><h3>{title}<small>{setups[current]}</small></h3>
+        {timed && <div className="filter-row price-switch" role="group" aria-label="Membership period">{(Object.keys(planPeriods) as PlanPeriod[]).map(key => <button type="button" key={key} aria-pressed={key === period} onClick={() => setPeriod(key)}>{key}</button>)}</div>}</div>
+        {choices.length ? <div className="price-grid">{choices.map(entry => <button type="button" key={entry.id} className="price" aria-pressed={entry.id === chosen?.id} onClick={() => setPicked(entry.id)}>
+          <span>{entry.name}</span><strong>{money(entry.price)}</strong>{entry.detail && <small>{entry.detail}</small>}</button>)}</div> : <Empty>There is nothing in this section right now.</Empty>}
+        {section === "normal" && <p className="fine">Running over: {current === "pc" ? PRICING_RULES.overtime.pc : PRICING_RULES.overtime.ps5}.{current === "ps5Duo" && ` The extra controller adds ${PRICING_RULES.overtime.ps5Controller}.`}</p>}
+        {section === "normal" && current === "ps5Duo" && <p className="fine">Ask for the extra controller at the counter. It is added to your bill there, not to the online booking total.</p>}
+        {terms.map(text => <p className="fine" key={text}>{text}</p>)}
       </section>
-
-      {type === "ps5" && <section className="price-group"><h3>Extra controller</h3>
-        <dl className="addon">{PS5_EXTRA_CONTROLLER_RATES.map(rate => <div key={rate.duration}><dt>{rate.duration}</dt><dd>+{money(rate.price)}</dd></div>)}</dl>
-        <p className="fine">Ask for it at the counter. It’s added to your bill there, not to the online booking total. Running over: {PRICING_RULES.overtime.ps5Controller}.</p>
-      </section>}
-
-      {tier && limited && <>
-        {tiers[type]!.length > 1 && <div className="filter-row price-switch" aria-label="Controllers">{tiers[type]!.map(entry => <button type="button" key={entry.key} aria-pressed={tier.key === entry.key} onClick={() => { setTierKey(entry.key); setPick(null); }}>{entry.label}</button>)}</div>}
-        <section className="price-group"><h3>Hour packs{tiers[type]!.length > 1 && <small>{tier.label}</small>}</h3>
-          <div className="price-grid">{tier.packs.map(pack => option({ id: `p${tier.key}${pack.hours}`, label: `${pack.hours} hour pack`, price: pack.price }, `${pack.hours} hours`,
-            <>{pack.oldPrice > pack.price && <><s>{money(pack.oldPrice)}</s> </>}{money(Math.round(pack.price / pack.hours))}/hr</>))}</div></section>
-        <section className="price-group"><div className="row-between row-wrap"><h3>Memberships{tiers[type]!.length > 1 && <small>{tier.label}</small>}</h3>
-          <div className="filter-row price-switch" aria-label="Membership period">{(["weekly", "monthly"] as const).map(key => <button type="button" key={key} aria-pressed={period === key} onClick={() => { setPeriod(key); setPick(null); }}>{key === "weekly" ? "Weekly" : "Monthly"}</button>)}</div></div>
-          <div className="price-grid">
-            {limited.map(entry => option({ id: `m${period}${tier.key}${entry.hoursPerDay}`, label: `${period} membership, ${entry.hoursPerDay}h a day`, price: entry.price }, `${entry.hoursPerDay}h a day`, `${entry.totalHours} hours`))}
-            {option({ id: `u${period}${tier.key}`, label: `${period} unlimited membership`, price: MEMBERSHIP_UNLIMITED[period][tier.key] }, "Unlimited", period === "weekly" ? "7 days" : "30 days")}
-          </div>
-          <p className="fine">Hours a day: {PRICING_RULES.limitedDisclaimer}</p>
-          <p className="fine">Unlimited: {PRICING_RULES.unlimitedDisclaimer}</p>
-        </section>
-      </>}
     </div>
-    <aside className="panel stack sticky-card price-pick" aria-live="polite">
+    {chosen && <aside className="panel stack sticky-card price-pick" aria-live="polite">
       {ready && <span className={`status-pill ${free ? "good" : "dim"}`}><i />{free ? `${free} of ${stations.length} free now` : "All in play"}</span>}
-      <div><h3>{chosen.minutes ? categories[type] : setup}</h3><p>{chosen.label.charAt(0).toUpperCase() + chosen.label.slice(1)}</p></div>
+      <div><h3>{setups[current]}</h3><p>{chosen.label.charAt(0).toUpperCase() + chosen.label.slice(1)}</p></div>
       <strong className="ticket-total">{money(chosen.price)}</strong>
       {action}
       <p className="inline-small">{chosen.minutes && comingSoon ? "Tell us the day and time, and we’ll confirm your seat." : chosen.minutes ? "Next you pick the day, start time and station." : "We’ll set it up on your player account at the counter."}</p>
-      {!chosen.minutes && !comingSoon && <Link className="text-link" href={bookLink(type)}>Book by the hour instead <ArrowRight size={15} /></Link>}
-    </aside>
-    <div className="float-bar price-bar glass"><span>{money(chosen.price)}<small>{categories[type]}, {chosen.label}</small></span>{action}</div>
+      {!chosen.minutes && !comingSoon && <Link className="text-link" href={bookLink(setupCategory[current])}>Book by the hour instead <ArrowRight size={15} /></Link>}
+    </aside>}
+    {chosen && <div className="float-bar price-bar glass"><span>{money(chosen.price)}<small>{setups[current]}, {chosen.label}</small></span>{action}</div>}
   </div>;
 }

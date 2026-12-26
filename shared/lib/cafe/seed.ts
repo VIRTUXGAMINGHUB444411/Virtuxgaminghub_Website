@@ -1,7 +1,8 @@
 import { CAFE_ITEMS } from "@virtux/shared/data/cafeData";
-import { MEMBERSHIP_LIMITED_MONTHLY, MEMBERSHIP_LIMITED_WEEKLY, PC_NORMAL_RATES, PS5_EXTRA_CONTROLLER_RATES, PS5_NORMAL_RATES, MOVIE_RATES, SIMULATOR_RATES } from "@virtux/shared/data/pricingData";
-import type { Category, Data, Plan, Station } from "./model";
+import { MEMBERSHIP_LIMITED_MONTHLY, MEMBERSHIP_LIMITED_WEEKLY, MEMBERSHIP_TERMS, MEMBERSHIP_UNLIMITED, PC_NORMAL_RATES, PC_SUBSCRIPTIONS, PS5_DUO_SUBSCRIPTIONS, PS5_SUBSCRIPTIONS, PS5_EXTRA_CONTROLLER_RATES, PS5_NORMAL_RATES, MOVIE_RATES, SIMULATOR_RATES } from "@virtux/shared/data/pricingData";
+import { endlessDays, planPeriods, setupCategory, setups, type Category, type Data, type Plan, type PlanPeriod, type Setup, type Station } from "./model";
 
+export const standardController: Record<string, number> = Object.fromEntries(PS5_EXTRA_CONTROLLER_RATES.map((rate, index) => [[30, 60, 120, 180][index], rate.price]));
 /** The multiplayer pod is a PS5 with one extra controller. */
 const withController = (index: number) => PS5_NORMAL_RATES[index].price + PS5_EXTRA_CONTROLLER_RATES[index].price;
 export const standardPackages: Partial<Record<Category, Record<string, number>>> = {
@@ -26,16 +27,41 @@ const stations = [
   station("group-1", "PS5 Multiplayer Pod", "group", withController(1)),
 ];
 
+const standardTerms = "Passes are personal. Subject to station availability.";
 const plan = (id: string, name: string, kind: string, category: Category | "", price: number, days: number, hours: number, daily: number): Plan => ({
   id, name, kind, category, price, days, minutes: hours * 60, daily: daily * 60, stations: "",
-  terms: "Passes are personal. Subject to station availability.", active: true,
+  terms: standardTerms, active: true,
 });
+const periods = Object.keys(planPeriods) as PlanPeriod[];
+const packs = { ps5: PS5_SUBSCRIPTIONS, ps5Duo: PS5_DUO_SUBSCRIPTIONS, pc: PC_SUBSCRIPTIONS };
+/** The café's price sheet: hour packs, limited and unlimited memberships for each setup. */
+const priceSheet: Plan[] = (Object.keys(setups) as Setup[]).flatMap(setup => {
+  const name = setups[setup], category = setupCategory[setup];
+  return [
+    ...packs[setup].map(pack => ({ ...plan(`${setup}-hours-${pack.hours}`, `${name}, ${pack.hours} hours`, "Hour pack", category, pack.price, endlessDays, pack.hours, Math.min(pack.hours, 24)),
+      setup, section: "hours" as const, oldPrice: pack.oldPrice, terms: "" })),
+    // The one hour a day memberships of PS5 and PC were sold before the others and keep their id.
+    ...periods.flatMap(kind => (kind === "Weekly" ? MEMBERSHIP_LIMITED_WEEKLY : MEMBERSHIP_LIMITED_MONTHLY)[setup].map(entry => ({
+      ...plan(`${setup}-${kind.toLowerCase()}${entry.hoursPerDay === 1 && setup !== "ps5Duo" ? "" : `-${entry.hoursPerDay}`}`, `${name} ${kind.toLowerCase()}, ${entry.hoursPerDay}h a day`, kind, category, entry.price, planPeriods[kind], entry.totalHours, entry.hoursPerDay),
+      setup, section: "limited" as const, terms: MEMBERSHIP_TERMS.limited[kind] }))),
+    ...periods.map(kind => ({ ...plan(`${setup}-unlimited-${kind.toLowerCase()}`, `${name} ${kind.toLowerCase()} unlimited`, kind, category, MEMBERSHIP_UNLIMITED[kind === "Weekly" ? "weekly" : "monthly"][setup], planPeriods[kind], planPeriods[kind] * 24, 24),
+      setup, section: "unlimited" as const, terms: MEMBERSHIP_TERMS.unlimited[kind] })),
+  ];
+});
+const formerNames = ["Weekly PC Pass", "Weekly PS5 Pass", "Monthly PC Pass", "Monthly PS5 Pass"];
+/** Every pass of the café. One that was set up before the price list existed sees the price sheet next to its own passes. */
+export function pricedPlans({ settings, plans }: Pick<Data, "settings" | "plans">): Plan[] {
+  if (settings.priceList) return plans;
+  const sheet = priceSheet.map(entry => {
+    const old = plans.find(value => value.id === entry.id);
+    if (!old) return { ...entry };
+    return old.section ? old : { ...entry, ...old, name: formerNames.includes(old.name) ? entry.name : old.name, terms: old.terms === standardTerms ? entry.terms : old.terms };
+  });
+  return [...sheet, ...plans.filter(value => !priceSheet.some(entry => entry.id === value.id))];
+}
 const plans = [
+  ...priceSheet,
   plan("pc-daily", "PC Day Pass", "Daily", "pc", 239, 1, 3, 3),
-  plan("pc-weekly", "Weekly PC Pass", "Weekly", "pc", MEMBERSHIP_LIMITED_WEEKLY.pc[0].price, 7, 7, 1),
-  plan("ps5-weekly", "Weekly PS5 Pass", "Weekly", "ps5", MEMBERSHIP_LIMITED_WEEKLY.ps5[0].price, 7, 7, 1),
-  plan("pc-monthly", "Monthly PC Pass", "Monthly", "pc", MEMBERSHIP_LIMITED_MONTHLY.pc[0].price, 30, 30, 1),
-  plan("ps5-monthly", "Monthly PS5 Pass", "Monthly", "ps5", MEMBERSHIP_LIMITED_MONTHLY.ps5[0].price, 30, 30, 1),
   { ...plan("student", "Student PC Pass", "Student", "pc", 499, 7, 5, 2), terms: "Bring a valid student ID when you check in." },
   { ...plan("weekend", "Weekend Pass", "Weekend", "pc", 399, 2, 4, 3), terms: "Playable on Saturdays and Sundays." },
   plan("squad", "Squad Gaming Pack", "Custom", "group", 699, 14, 5, 3),
@@ -55,10 +81,10 @@ export function initialData(): Data {
       cancelHours: 2, bookingDays: 30, advance: 0, tax: 0, taxId: "", service: 0, invoicePrefix: "VTX",
       printer: "A4", diningQr: true, qrMinutes: 90, maxIdle: 30, stampThreshold: 150, stampPurchase: 1, rewardSize: 10,
       reward: "A free café gift", rewardDays: 0, loyalty: true, stampGaming: true, stampFood: true, stampPass: false,
-      stampDiscounted: true, campaign: "", birthdayReward: "", notifications: true, peakStart: 17, peakEnd: 21, happy: 0,
+      stampDiscounted: true, priceList: true, campaign: "", birthdayReward: "", notifications: true, peakStart: 17, peakEnd: 21, happy: 0,
     },
     people: [], stations, products: CAFE_ITEMS.map(item => ({ ...item, available: true, stock: null, lowStock: 5, photo: "", variants: "" })),
-    plans, bookings: [], sessions: [], dining: [], passes: [], devices: [], campaigns: [], orders: [], memberships: [], invoices: [], transactions: [],
+    plans: plans.map(entry => ({ ...entry })), bookings: [], sessions: [], dining: [], passes: [], devices: [], campaigns: [], orders: [], memberships: [], invoices: [], transactions: [],
     ledger: [], reviews: [], notices: [], audit: [], expenses: [], invoiceSequence: 1000,
     logins: [], challenges: [], requests: [], qrAccess: [], gatewayOrders: [],
   };

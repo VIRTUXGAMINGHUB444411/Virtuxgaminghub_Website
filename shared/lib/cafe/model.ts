@@ -55,14 +55,29 @@ export interface StartPass {
   wallet: boolean; membership: string; game: string; actor: string; created: number; expires: number; used: string;
 }
 export interface Dining { id: string; table: string; expires: number; code: string; qrCode?: string; person: string; created: number }
+/** The three things a price can be for. Everything on the price list belongs to one of them. */
+export const setups = { ps5: "PS5", ps5Duo: "PS5 + controller", pc: "Gaming PC" } as const;
+export type Setup = keyof typeof setups;
+export const setupCategory: Record<Setup, "ps5" | "pc"> = { ps5: "ps5", ps5Duo: "ps5", pc: "pc" };
+/** The kinds of price that are sold as a pass. Normal prices belong to the stations. */
+export const planSections = { hours: "Hour basis", limited: "Limited", unlimited: "Unlimited" } as const;
+export type PlanSection = keyof typeof planSections;
+export const planPeriods = { Weekly: 7, Monthly: 30 } as const;
+export type PlanPeriod = keyof typeof planPeriods;
+/** Passes that run this long are shown without an end date. */
+export const endlessDays = 3650;
 export interface Plan {
   id: string; name: string; kind: string; days: number; minutes: number; daily: number; price: number;
   category: Category | ""; stations: string; terms: string; active: boolean;
+  /** Its place on the price list. A pass without one is shown apart, as a special pass. */
+  setup?: Setup; section?: PlanSection; /** Shown crossed out when it is higher than the price. */ oldPrice?: number;
 }
 export interface Membership {
   id: string; person: string; plan: string; name: string; start: number; expires: number;
-  minutes: number; included: number; daily: number; category: Category | ""; stations: string; status: "Active" | "Suspended" | "Cancelled";
+  minutes: number; included: number; daily: number; category: Category | ""; stations: string; status: "Active" | "Suspended" | "Cancelled"; unlimited?: boolean;
 }
+export const passLeft = (pass: Pick<Membership, "minutes" | "unlimited">) => pass.unlimited ? "Unlimited" : `${duration(pass.minutes)} remaining`;
+export const passEnds = (pass: Pick<Membership, "start" | "expires">) => pass.expires - pass.start >= endlessDays * 86400000 ? "No end date" : `Valid until ${dateLabel(pass.expires)}`;
 export const methods = ["Cash", "UPI", "Card", "Online"] as const;
 export type PaymentMethod = typeof methods[number];
 export interface InvoiceLine { name: string; amount: number; kind: "Gaming" | "Food" | "Pass" | "Other" }
@@ -151,6 +166,8 @@ export interface Settings {
   stampThreshold: number; stampPurchase: number; rewardSize: number; reward: string; rewardDays: number; loyalty: boolean;
   stampGaming: boolean; stampFood: boolean; stampPass: boolean; stampDiscounted: boolean;
   campaign: string; birthdayReward: string; notifications: boolean; peakStart: number; peakEnd: number; happy: number; links?: QrLink[];
+  /** What one extra controller costs, by minutes. Without it the built-in prices apply. */
+  controller?: Record<string, number>; /** Set once the price list is stored with the passes, so that a deleted price stays deleted. */ priceList?: boolean;
   /** The one switch that opens online booking, ordering, rewards and passes. Off until the café opens. */
   launched?: boolean; /** Everything public shows only a maintenance notice. */ maintenance?: boolean; gaming?: DeskHours; cafe?: DeskHours; popup?: Popup;
 }

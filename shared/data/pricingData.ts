@@ -159,6 +159,16 @@ export const PRICING_RULES = {
     pc: "₹1.5/min after booked session",
   },
   movieRules: "Covers up to 3 people. Beyond 3 people: ₹15 per extra person.",
-  limitedDisclaimer: "You can transfer the membership to anyone, but the member benefits stay with the person who bought it. 5% off café food on weekly, 10% on monthly, excluding packaged food and drinks.",
-  unlimitedDisclaimer: "Personal and non-transferable. 5% off café food on weekly, 10% on monthly, excluding packaged food and drinks. Monthly also includes one free coffee, tea or refreshment a day (T&C apply).",
+};
+
+/** Terms of each membership, from the café's price sheet. */
+export const MEMBERSHIP_TERMS = {
+  limited: {
+    Weekly: "Valid for 7 days. You can transfer the membership to anyone, but the member benefits stay with the person who bought it. 5% off café food, excluding packaged food and drinks.",
+    Monthly: "Valid for 30 days. You can transfer the membership to anyone, but the member benefits stay with the person who bought it. 10% off café food, excluding packaged food and drinks.",
+  },
+  unlimited: {
+    Weekly: "Valid for 7 days. Personal and non-transferable. 5% off café food, excluding packaged food and drinks.",
+    Monthly: "Valid for 30 days. Personal and non-transferable. 10% off café food, excluding packaged food and drinks. Includes one free coffee, tea or refreshment a day (T&C apply).",
+  },
 };

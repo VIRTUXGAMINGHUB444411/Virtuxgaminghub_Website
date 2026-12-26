@@ -118,8 +118,9 @@ export function HubProvider({ children, keeper }: { children: ReactNode; keeper?
         try {
           const result = await fetch(`${origins.app}/api/cafe?status`, { signal: AbortSignal.timeout(8000) });
           if (!result.ok) return;
-          const { settings, offers = [], popup = null } = await result.json() as PublicStatus;
-          setData(previous => ({ ...previous, now: Date.now(), offers, popup, settings: { ...previous.settings, ...settings } }));
+          const { settings, offers = [], popup = null, prices } = await result.json() as PublicStatus;
+          setData(previous => ({ ...previous, now: Date.now(), offers, popup, settings: { ...previous.settings, ...settings, ...prices?.settings },
+            ...(prices ? { plans: prices.plans, stations: prices.stations.map(station => ({ ...station, status: station.active ? "Available" : "Offline" })) } : {}) }));
         } catch { /* The site stays in its safe state: coming soon. */ }
       };
       tick();
