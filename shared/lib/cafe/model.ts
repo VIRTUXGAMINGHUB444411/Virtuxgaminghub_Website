@@ -20,7 +20,29 @@ export interface Person {
   consent?: Consent;
   /** When the player asked for their account to be erased. */
   erasure?: number;
+  /** The profile pictures this person uploaded, at most `photoRules.perPerson`. `photo` is the one in use. */
+  photos?: string[];
+  /** An exclusive frame the café gave this player. It wins over the ring they earned. */
+  frame?: FrameId;
 }
+/** The ten exclusive frames. How each one looks and moves is in styles/frames.css. */
+export const frames = [
+  { id: "inferno", name: "Inferno", about: "Red fire that flickers" }, { id: "royal", name: "Royal Violet", about: "Two purple rings, turning against each other" },
+  { id: "venom", name: "Venom", about: "Toxic green segments" }, { id: "bloodmoon", name: "Blood Moon", about: "A crimson crescent that circles" },
+  { id: "frost", name: "Frostbite", about: "Ice-blue spikes" }, { id: "solar", name: "Solar Flare", about: "Amber rays that breathe" },
+  { id: "neon", name: "Neon Rose", about: "Two pink neon tubes" }, { id: "prism", name: "Prism", about: "Every colour, always moving" },
+  { id: "phantom", name: "Phantom", about: "Black ring with red sparks in orbit" }, { id: "cyber", name: "Cyber Pulse", about: "Cyan circuit with a racing light" },
+] as const;
+export type FrameId = typeof frames[number]["id"];
+/** Cloudflare R2 keeps 10 GB without charge. The café is warned at 8 GB and uploads stop before the free part ends. */
+export const photoRules = { perPerson: 3, personBytes: 2 * 1024 * 1024, staffBytes: 3 * 1024 * 1024, warnBytes: 8e9, freeBytes: 10e9 };
+/** How many photos one account may upload in an hour. */
+export const defaultPhotoLimit = { player: 6, staff: 120 };
+/** What is stored in R2. `mail` is the mailbox's own part; the free 10 GB are for both. `warned` is the last level, in GB, staff heard about. */
+export interface StorageCount { bytes: number; files: number; mail: number; at: number; mailAt: number; warned: number }
+export const photoGroups = { profiles: "Profile pictures", menu: "Food & menu", campaigns: "Campaigns & offers", cafe: "Café & other" } as const;
+export type PhotoGroup = keyof typeof photoGroups;
+export interface GalleryPhoto { photo: string; size: number; at: number; group: PhotoGroup; /** Where it is shown. Empty when nothing uses it. */ use: string; /** Whose upload it is. */ owner?: string }
 export type Profile = Omit<Person, "clerkId" | "password" | "mfaSecret" | "mfaLast" | "recovery"> & { mfaEnabled: boolean };
 export interface Station {
   id: string; name: string; category: Category; rate: number; weekend: number; peak: number; promo: number;
@@ -66,6 +88,7 @@ export const planPeriods = { Weekly: 7, Monthly: 30 } as const;
 export type PlanPeriod = keyof typeof planPeriods;
 /** Passes that run this long are shown without an end date. */
 export const endlessDays = 3650;
+export const validFor = (days: number) => days >= endlessDays ? "No end date" : `${days} ${days === 1 ? "day" : "days"}`;
 export interface Plan {
   id: string; name: string; kind: string; days: number; minutes: number; daily: number; price: number;
   category: Category | ""; stations: string; terms: string; active: boolean;
@@ -157,7 +180,7 @@ export const defaultRateLimit = { enabled: true, requests: 60, blockSeconds: 60 
 export const rateLimitWindowSeconds = 5;
 
 export interface Settings {
-  rateLimit?: typeof defaultRateLimit;
+  rateLimit?: typeof defaultRateLimit; photoLimit?: typeof defaultPhotoLimit; storage?: StorageCount;
   name: string; logo: string; favicon: string; banner: string; accent: string; address: string; phone: string;
   email: string; social: string; maps: string; open: string; close: string; holidays: string;
   currency: "INR"; timezone: "Asia/Kolkata"; terms: string; privacy: string; cancellation: string;
@@ -196,8 +219,8 @@ export interface Snapshot {
 }
 
 export const permissions: Record<StaffRole, string[]> = {
-  Owner: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "mail", "settings", "backup", "audit", "rate-limits"],
-  Manager: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "mail", "audit"],
+  Owner: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "staff", "reports", "qr", "campaigns", "mail", "settings", "backup", "audit", "rate-limits", "gallery"],
+  Manager: ["launch", "dashboard", "stations", "sessions", "customers", "bookings", "menu", "orders", "wallet", "memberships", "pricing", "billing", "loyalty", "feedback", "reports", "qr", "campaigns", "mail", "audit", "gallery"],
   Cashier: ["dashboard", "billing", "orders", "reports"],
   "Gaming Operator": ["dashboard", "stations", "sessions", "qr"],
   "Kitchen Staff": ["dashboard", "orders"],

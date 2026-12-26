@@ -4,7 +4,7 @@ import Link from "@virtux/shared/components/Link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, CalendarDays, Clock3, Gamepad2, Hourglass, Infinity as Endless, MessageCircle, Monitor, Plus, Timer } from "lucide-react";
 import { PRICING_RULES } from "@virtux/shared/data/pricingData";
-import { duration, money, planPeriods, planSections, rateFor, setupCategory, setups, type Plan, type PlanPeriod, type PlanSection, type Setup } from "@virtux/shared/lib/cafe/model";
+import { duration, endlessDays, money, planPeriods, planSections, rateFor, setupCategory, setups, type Plan, type PlanPeriod, type PlanSection, type Setup, validFor } from "@virtux/shared/lib/cafe/model";
 import { standardController } from "@virtux/shared/lib/cafe/seed";
 import { comingSoon } from "@virtux/shared/lib/services";
 import { useHub } from "./client";
@@ -47,9 +47,9 @@ export function PriceList({ setup, onSetup }: { setup: Setup; onSetup: (setup: S
   const plans = section === "normal" ? [] : data.plans.filter(plan => plan.active && plan.setup === current && plan.section === section && (!timed || plan.kind === period)).sort((a, b) => a.minutes - b.minutes);
   const planChoice = (plan: Plan): Choice => {
     const total = plan.minutes / 60, was = plan.oldPrice && plan.oldPrice > plan.price ? <><s>{money(plan.oldPrice)}</s> </> : null;
-    return plan.section === "hours" ? { id: plan.id, name: hoursText(total), label: `${total} hour pack`, price: plan.price, detail: <>{was}{money(Math.round(plan.price / total))}/hr</> }
-      : plan.section === "limited" ? { id: plan.id, name: `${hoursText(plan.daily / 60)} a day`, label: `${period.toLowerCase()} membership, ${hoursText(plan.daily / 60)} a day`, price: plan.price, detail: <>{was}{hoursText(total)} in total</> }
-      : { id: plan.id, name: `Unlimited, ${period.toLowerCase()}`, label: `${period.toLowerCase()} unlimited membership`, price: plan.price, detail: <>{was}{plan.days} days</> };
+    return plan.section === "hours" ? { id: plan.id, name: hoursText(total), label: `${total} hour pack`, price: plan.price, detail: <>{was}{money(Math.round(plan.price / total))}/hr{plan.days < endlessDays && ` · ${validFor(plan.days)}`}</> }
+      : plan.section === "limited" ? { id: plan.id, name: `${hoursText(plan.daily / 60)} a day`, label: `${period.toLowerCase()} membership, ${hoursText(plan.daily / 60)} a day`, price: plan.price, detail: <>{was}{hoursText(total)} in total{plan.days !== planPeriods[period] && ` · ${validFor(plan.days)}`}</> }
+      : { id: plan.id, name: `Unlimited, ${period.toLowerCase()}`, label: `${period.toLowerCase()} unlimited membership`, price: plan.price, detail: <>{was}{validFor(plan.days)}</> };
   };
   const choices = section === "normal" ? normal(current) : plans.map(planChoice);
   const chosen = choices.find(entry => entry.id === picked) ?? (section === "normal" ? choices.find(entry => entry.minutes === 60) : undefined) ?? choices[0];

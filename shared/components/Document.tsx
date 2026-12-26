@@ -16,6 +16,6 @@ export const icons = { icon: "/icon-64.png", apple: "/apple-touch-icon.png" };
 export const siteViewport: Viewport = { themeColor: "#070405", viewportFit: "cover" };
 
 /** The page frame every service shares: fonts, styles and live café data. */
-export function Document({ children, Provider = HubProvider }: { children: ReactNode; Provider?: ComponentType<{ children: ReactNode }> }) {
-  return <html lang="en"><body><Provider><Maintenance>{children}</Maintenance></Provider></body></html>;
+export function Document({ children, head, Provider = HubProvider }: { children: ReactNode; /** Goes first in <head>. */ head?: ReactNode; Provider?: ComponentType<{ children: ReactNode }> }) {
+  return <html lang="en">{head && <head>{head}</head>}<body><Provider><Maintenance>{children}</Maintenance></Provider></body></html>;
 }

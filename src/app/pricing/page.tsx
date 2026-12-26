@@ -5,7 +5,7 @@ import { CalendarDays, MessageCircle } from "lucide-react";
 import { useHub } from "@virtux/shared/components/hub/client";
 import { PriceList } from "@virtux/shared/components/hub/PriceList";
 import { PageHeading, SectionHeading } from "@virtux/shared/components/hub/ui";
-import { categories, duration, money, type Setup } from "@virtux/shared/lib/cafe/model";
+import { validFor, categories, duration, money, type Setup } from "@virtux/shared/lib/cafe/model";
 
 export default function PricingPage() {
   const { data } = useHub();
@@ -24,7 +24,7 @@ export default function PricingPage() {
     </section>
     {special.length > 0 && <section className="section" id="special"><SectionHeading title={<>Special <i>P</i>asses</>} detail="Message us to reserve a pass. It’s activated on your player account at the counter." />
       <div className="pass-grid">{special.map(plan => <article className="plan-card" key={plan.id}>
-        <div className="eyebrow"><span>{plan.kind}</span><span>{plan.days} {plan.days === 1 ? "day" : "days"}</span></div>
+        <div className="eyebrow"><span>{plan.kind}</span><span>{validFor(plan.days)}</span></div>
         <h3>{plan.name}</h3>
         <p className="plan-for">{duration(plan.minutes)} on {plan.category ? categories[plan.category] : "any setup"}, up to {duration(plan.daily)} a day. {plan.terms}</p>
         <div className="plan-stub"><div className="row-between"><strong className="plan-price">{money(plan.price)}</strong>{plan.minutes > 0 && <small>{money(Math.round(plan.price / plan.minutes * 60))}<br />per hour</small>}</div>

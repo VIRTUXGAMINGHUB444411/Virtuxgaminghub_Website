@@ -2,7 +2,7 @@
  * The café's policies, in English and Bengali. Players accept all of them with one tick.
  * Change `policyVersion` whenever the meaning changes: every player is then asked again.
  */
-export const policyVersion = "2026-12-24";
+export const policyVersion = "2026-12-26";
 
 export type Language = "en" | "bn";
 export interface Consent { version: string; at: number; language: Language }
@@ -91,8 +91,8 @@ const english = ({ name, address, phone, email, cancelHours }: Facts): Section[]
   { id: "privacy", title: "Privacy notice (DPDP Act, 2023)", points: [
     "What we use: your name, email, phone number and sign-in records. If you add them, your photo, birthday and address. When you visit, your bookings, playing time, orders, bills, payments, passes, stamps and feedback. In the café, CCTV footage.",
     "Why: to run your account, bookings, timers, orders, bills and rewards; to help you; to keep the café safe and prevent theft and fraud; and to keep the records the law requires. Photo, birthday and address are optional.",
-    "Offers are separate. We send them to your phone only if you switch them on, and you can switch them off at any time.",
-    "Who handles it for us: Clerk (sign-in), Supabase (database), Cloudflare (hosting), Razorpay when you pay online, and your browser's notification service if you allow notifications. Some of them store data outside India. We never sell your data. We never see or store your full card number.",
+    "Notifications: the player app needs them for orders, timers and bookings, so an account opens only on a device that allows them. Offers come with them, and you can switch offers off at any time in Profile.",
+    "Who handles it for us: Clerk (sign-in), Supabase (database), Cloudflare (hosting), Razorpay when you pay online, and your browser's notification service if you allow notifications. Our public website also uses Google Analytics, through Google Tag Manager, to count visits; it sets cookies, and we do not connect it to your player account. Some of them store data outside India. We never sell your data. We never see or store your full card number.",
     "How long: while your account is open. Afterwards we erase it, except bills, payments, security logs and incident records that we must keep by law or for a claim.",
     "Your rights: see a copy of your data, correct it, have it erased, withdraw your consent, name someone to act for you after death or incapacity, and complain. Open Profile in the app, or contact us. Withdrawing is as easy as accepting. It does not undo what was done before, and online booking and ordering stop.",
     "Children: a parent or guardian must open the account of anyone under 18. We do not track children or aim advertising at them. We may ask the parent or guardian for proof of identity and age.",
@@ -158,8 +158,8 @@ const bengali = ({ name, address, phone, email, cancelHours }: Facts): Section[]
   { id: "privacy", title: "প্রাইভেসি নোটিস (DPDP আইন, ২০২৩)", points: [
     "কী তথ্য: নাম, ইমেইল, ফোন নম্বর ও সাইন-ইনের রেকর্ড। আপনি দিলে ছবি, জন্মদিন ও ঠিকানা। এলে বুকিং, খেলার সময়, অর্ডার, বিল, পেমেন্ট, পাস, স্ট্যাম্প ও মতামত। ক্যাফেতে সিসিটিভি ফুটেজ।",
     "কেন: অ্যাকাউন্ট, বুকিং, টাইমার, অর্ডার, বিল ও রিওয়ার্ড চালাতে; আপনাকে সাহায্য করতে; ক্যাফে নিরাপদ রাখতে, চুরি ও প্রতারণা আটকাতে; আর আইনমতো হিসাব রাখতে। ছবি, জন্মদিন ও ঠিকানা দেওয়া ঐচ্ছিক।",
-    "অফার আলাদা ব্যাপার। আপনি নিজে চালু করলে তবেই ফোনে অফার পাঠাই, যেকোনো সময় বন্ধ করতে পারেন।",
-    "আমাদের হয়ে কারা তথ্য সামলায়: Clerk (সাইন-ইন), Supabase (ডেটাবেস), Cloudflare (হোস্টিং), অনলাইনে টাকা দিলে Razorpay, আর নোটিফিকেশন চালু করলে আপনার ব্রাউজারের নোটিফিকেশন সার্ভিস। কেউ কেউ ভারতের বাইরে তথ্য রাখে। আমরা আপনার তথ্য কখনও বিক্রি করি না। আপনার পুরো কার্ড নম্বর আমরা দেখি না, রাখিও না।",
+    "নোটিফিকেশন: অর্ডার, টাইমার ও বুকিংয়ের জন্য প্লেয়ার অ্যাপে এটা লাগে, তাই যে ডিভাইসে অনুমতি আছে শুধু সেখানেই অ্যাকাউন্ট খোলে। এর সঙ্গে অফারও আসে, Profile থেকে যেকোনো সময় অফার বন্ধ করতে পারেন।",
+    "আমাদের হয়ে কারা তথ্য সামলায়: Clerk (সাইন-ইন), Supabase (ডেটাবেস), Cloudflare (হোস্টিং), অনলাইনে টাকা দিলে Razorpay, আর নোটিফিকেশন চালু করলে আপনার ব্রাউজারের নোটিফিকেশন সার্ভিস। আমাদের ওয়েবসাইট কতজন দেখছেন তা গুনতে Google Tag Manager দিয়ে Google Analytics-ও চলে; এটা কুকি রাখে, আর আপনার প্লেয়ার অ্যাকাউন্টের সঙ্গে আমরা এটা জুড়ি না। কেউ কেউ ভারতের বাইরে তথ্য রাখে। আমরা আপনার তথ্য কখনও বিক্রি করি না। আপনার পুরো কার্ড নম্বর আমরা দেখি না, রাখিও না।",
     "কতদিন: অ্যাকাউন্ট যতদিন খোলা। তারপর মুছে ফেলি, তবে আইন বা কোনো দাবির জন্য যে বিল, পেমেন্ট, নিরাপত্তার লগ ও ঘটনার রেকর্ড রাখতেই হয়, সেগুলো থাকে।",
     "আপনার অধিকার: নিজের তথ্যের কপি দেখা, ঠিক করা, মুছতে বলা, সম্মতি তুলে নেওয়া, মৃত্যু বা অক্ষমতায় আপনার হয়ে কে কাজ করবে তা ঠিক করা, আর অভিযোগ করা। অ্যাপের Profile খুলুন বা যোগাযোগ করুন। সম্মতি দেওয়া যত সহজ, তোলাও তত সহজ। তুলে নিলে আগের কাজ বদলায় না, তবে অনলাইন বুকিং ও অর্ডার বন্ধ হয়।",
     "শিশু: ১৮ বছরের কম হলে অ্যাকাউন্ট অভিভাবককেই খুলতে হবে। আমরা শিশুদের ট্র্যাক করি না, তাদের লক্ষ্য করে বিজ্ঞাপনও দিই না। অভিভাবকের পরিচয় ও বয়সের প্রমাণ চাইতে পারি।",

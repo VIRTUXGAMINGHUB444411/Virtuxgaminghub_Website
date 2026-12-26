@@ -69,36 +69,19 @@ export function PasswordForm() {
       <button className="button primary" disabled={form.busy}>Save password</button></form>
   </section>;
 }
-export function ProfilePhotoInput() {
-  return <Field label="Upload photo (PNG, JPEG, WebP)" name="photoFile" type="file" accept="image/png,image/jpeg,image/webp" />;
-}
-export async function imageFromForm(values: Record<string, FormDataEntryValue>, field = "photo") {
-  const file = values[`${field}File`];
-  if (!(file instanceof File) || !file.size) return values;
-  if (file.size > 420000 || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) throw new Error("Choose a PNG, JPEG or WebP under 420 KB.");
-  const photo = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener("load", () => resolve(String(reader.result)));
-    reader.addEventListener("error", () => reject(new Error("The image could not be opened.")));
-    reader.readAsDataURL(file);
-  });
-  const { [`${field}File`]: discarded, ...rest } = values;
-  return { ...rest, [field]: photo };
-}
 export function ProfileForm({ user, picture }: { user: Profile; picture?: ReactNode }) {
   const { run } = useHub();
   const form = useSubmit();
   return <section className="panel stack">
     <div className="row-between row-wrap"><div><h2>Player profile</h2><p>{user.id} · Joined {dateLabel(user.created)}</p></div>
       {picture ?? (user.photo ? <img src={user.photo} alt="" className="avatar" /> : <div className="avatar"><UserRound size={27} /></div>)}</div>
-    <form className="form" onSubmit={event => { const values = formValues(event); void form.submit(async () => run("profile.save", await imageFromForm({ ...values, photo: values.photo || user.photo })), "Profile saved."); }}>
+    <form className="form" onSubmit={event => { const values = formValues(event); void form.submit(async () => run("profile.save", values), "Profile saved."); }}>
       <div className="form-grid"><Field label="Full name" name="name" defaultValue={user.name} required />
         <Field label={clerkAuth ? "Email (change it under Sign-in & Security)" : "Email"} name="email" type="email" defaultValue={user.email} readOnly={clerkAuth} required />
         <Field label="Phone" name="phone" type="tel" defaultValue={user.phone} />
         <Field label="Birthday (optional)" name="birthday" type="date" defaultValue={user.birthday} />
-        <Field label="Photo URL (optional)" name="photo" defaultValue={user.photo.startsWith("data:") ? "" : user.photo} />
         <Field label="Address (optional)" name="address" defaultValue={user.address} /></div>
-      <ProfilePhotoInput /><Note error={form.error} message={form.message} /><button className="button primary" disabled={form.busy}>Save profile</button>
+      <Note error={form.error} message={form.message} /><button className="button primary" disabled={form.busy}>Save profile</button>
     </form>
   </section>;
 }
