@@ -113,7 +113,7 @@ export function HubProvider({ children, keeper }: { children: ReactNode; keeper?
       // Whether booking and ordering are open, and the running offers, are the live things it asks the app for.
       let asked = 0;
       const status = async () => {
-        if (document.visibilityState !== "visible" || Date.now() - asked < 30000) return;
+        if (document.visibilityState !== "visible" || Date.now() - asked < 15000) return;
         asked = Date.now();
         try {
           const result = await fetch(`${origins.app}/api/cafe?status`, { signal: AbortSignal.timeout(8000) });
@@ -125,7 +125,7 @@ export function HubProvider({ children, keeper }: { children: ReactNode; keeper?
       };
       tick();
       void status();
-      const clock = window.setInterval(tick, 15000), poll = window.setInterval(status, 60000);
+      const clock = window.setInterval(tick, 15000), poll = window.setInterval(status, 30000);
       window.addEventListener("focus", status);
       document.addEventListener("visibilitychange", status);
       return () => { clearInterval(clock); clearInterval(poll); window.removeEventListener("focus", status); document.removeEventListener("visibilitychange", status); };
